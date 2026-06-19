@@ -1893,7 +1893,7 @@
             </nav>
             <div class="sidebar-footer">
                 <div style="margin-bottom:16px;">
-                    <button class="btn-export" onclick="exportNormalizedReport()">
+                    <button class="btn-export" onclick="openModal('modalExportType')">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -2218,17 +2218,15 @@
                             </svg>
                             Nueva Competencia
                         </button>
-                        <button class="btn btn-success" id="btn-propuesta-nuevo-sistema" onclick="openProposalModal()"
-                            style="display:none; background-color: var(--salfa-blue); color: white;">
+                        <button class="btn btn-warning" id="btn-propuesta-nuevo-sistema" onclick="openFallasModal()"
+                            style="display:none; background-color: #F59E0B; color: white;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                <polyline points="14 2 14 8 20 8" />
-                                <line x1="16" y1="13" x2="8" y2="13" />
-                                <line x1="16" y1="17" x2="8" y2="17" />
-                                <polyline points="10 9 9 9 8 9" />
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" y1="8" x2="12" y2="12" />
+                                <line x1="12" y1="16" x2="12.01" y2="16" />
                             </svg>
-                            Mostrar Propuesta
+                            Diagnóstico Taxonómico
                         </button>
                     </div>
                 </div>
@@ -2636,6 +2634,48 @@
         </div>
     </div>
 
+    <!-- ═══ MODAL: TIPO EXPORTACIÓN ═══ -->
+    <div class="modal-overlay" id="modalExportType">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Exportar Reporte</h2>
+                <button class="modal-close" onclick="closeModal('modalExportType')">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <p style="margin-bottom:24px; color:var(--gray-600);">¿Qué tipo de reporte desea exportar a Excel?</p>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <button class="btn btn-outline" style="justify-content:center; padding:12px; font-weight:600;" onclick="exportNormalizedReport(); closeModal('modalExportType');">
+                        Asignación de Cargos
+                    </button>
+                    <button class="btn btn-primary" style="justify-content:center; padding:12px; font-weight:600;" onclick="exportCompetenciasList(); closeModal('modalExportType');">
+                        Catálogo de Competencias
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ MODAL: FALLAS MODELO ═══ -->
+    <div class="modal-overlay" id="modalFallas">
+        <div class="modal" style="max-width: 800px; width: 95%;">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title">Diagnóstico Taxonómico</h2>
+                    <p style="font-size:13px;color:var(--gray-500);margin-top:4px;">Se han detectado posibles puntos de mejora o incongruencias en la estructura taxonómica.</p>
+                </div>
+                <button class="modal-close" onclick="closeModal('modalFallas')">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 24px; max-height: 60vh; overflow-y: auto; background: var(--gray-50);">
+                <div id="fallasContainer" style="display: flex; flex-direction: column; gap: 20px;">
+                    <!-- Llenado dinámicamente con JS -->
+                </div>
+            </div>
+            <div class="modal-footer" style="padding: 16px 24px; border-top: 1px solid var(--gray-200); display: flex; justify-content: flex-end; background: white;">
+                <button class="btn btn-ghost" onclick="closeModal('modalFallas')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ═══ MODAL: PROPOSAL ═══ -->
     <div class="modal-overlay" id="modalProposal">
         <div class="modal" style="max-width: 900px; width: 95%;">
@@ -2771,6 +2811,7 @@
             mapeoCategorias: {},
             conexionesCompetencias: [],
             excelLoaded: false,
+            fallasModelo: [],
             currentModalCompId: null,
             currentAsignacionCargoId: null,
             connectionMode: false,
@@ -2945,6 +2986,18 @@
                     id: String(r['ID'] || ''),
                     nombre: r['Nombre de la Competencia'] || '',
                     descripcion: r['Descripción'] || ''
+                }));
+            }
+
+            // Nueva Hoja: Reporte_Fallas_Modelo
+            const wsFallas = wb.Sheets['Reporte_Fallas_Modelo'];
+            if (wsFallas) {
+                const rows = XLSX.utils.sheet_to_json(wsFallas, { defval: '' });
+                state.fallasModelo = rows.map(r => ({
+                    nivel: r['Nivel'] || '',
+                    competenciasAfectadas: r['Competencia Afectada'] || '',
+                    tipoFallo: r['Tipo de Fallo'] || '',
+                    diagnostico: r['Diagnóstico / Sugerencia'] || ''
                 }));
             } else {
                 state.competenciasTransversales = [
@@ -3218,6 +3271,67 @@
             XLSX.utils.book_append_sheet(wb, ws, 'Reporte de Competencias');
             XLSX.writeFile(wb, 'Reporte_Competencias_SalfaSur.xlsx');
             showToast('Reporte exportado exitosamente', 'success');
+        }
+
+        function exportCompetenciasList() {
+            if (!state.excelLoaded && state.competencias.length === 0 && state.competenciasTransversales.length === 0) {
+                showToast('No hay competencias para exportar', 'error');
+                return;
+            }
+
+            const reportData = [];
+
+            // 1. Competencias Transversales
+            state.competenciasTransversales.forEach(c => {
+                reportData.push({
+                    'ID Competencia': c.id,
+                    'Nombre de la Competencia': c.nombre,
+                    'Tipo': 'Transversal',
+                    'Nivel': 'Todos',
+                    'Observación / Descripción': c.descripcion || ''
+                });
+            });
+
+            // 2. Competencias Específicas
+            const levelOrder = { 'Cardinal': 1, 'Superior': 2, 'Intermedio': 3, 'Inicial': 4 };
+            const sortedSpecific = state.competencias
+                .filter(c => c.estado !== 'Eliminada')
+                .sort((a, b) => {
+                    if (levelOrder[a.nivelNuevo] !== levelOrder[b.nivelNuevo]) {
+                        return (levelOrder[a.nivelNuevo] || 99) - (levelOrder[b.nivelNuevo] || 99);
+                    }
+                    return (a.nombreNuevo || a.nombre).localeCompare(b.nombreNuevo || b.nombre);
+                });
+
+            sortedSpecific.forEach(c => {
+                reportData.push({
+                    'ID Competencia': c.id,
+                    'Nombre de la Competencia': c.nombreNuevo || c.nombre,
+                    'Tipo': 'Específica',
+                    'Nivel': c.nivelNuevo || 'Sin asignar',
+                    'Observación / Descripción': c.justificacionNueva || c.justificacion || ''
+                });
+            });
+
+            if (reportData.length === 0) {
+                showToast('No hay competencias activas para exportar', 'error');
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(reportData);
+
+            ws['!cols'] = [
+                { wch: 15 }, // ID
+                { wch: 50 }, // Nombre
+                { wch: 15 }, // Tipo
+                { wch: 15 }, // Nivel
+                { wch: 60 }  // Descripción
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, 'Competencias Definitivas');
+            XLSX.writeFile(wb, 'Catalogo_Competencias_SalfaSur.xlsx');
+            showToast('Catálogo de competencias exportado', 'success');
         }
 
         // ─── DRAG & DROP SETUP ──────────────────────────────────────────────────────
@@ -5110,19 +5224,20 @@
 
         // ─── PROPUESTA TAXONÓMICA Y ELIMINACIONES ────────────────────────────────────
         function updateProposalButtonsVisibility() {
-            const isVisible = state.excelLoaded &&
+            const isVisibleProp = state.excelLoaded &&
                 ((state.propuestaTax && state.propuestaTax.length > 0) ||
                     (state.eliminadasRef && state.eliminadasRef.length > 0));
-            const displayStyle = isVisible ? 'inline-flex' : 'none';
+
+            const isVisibleDiag = state.excelLoaded && state.fallasModelo && state.fallasModelo.length > 0;
 
             const btnDashboard = document.getElementById('btn-propuesta-dashboard');
-            if (btnDashboard) btnDashboard.style.display = displayStyle;
+            if (btnDashboard) btnDashboard.style.display = isVisibleProp ? 'inline-flex' : 'none';
 
             const btnComp = document.getElementById('btn-propuesta-competencias');
-            if (btnComp) btnComp.style.display = displayStyle;
+            if (btnComp) btnComp.style.display = isVisibleProp ? 'inline-flex' : 'none';
 
             const btnNuevo = document.getElementById('btn-propuesta-nuevo-sistema');
-            if (btnNuevo) btnNuevo.style.display = displayStyle;
+            if (btnNuevo) btnNuevo.style.display = isVisibleDiag ? 'inline-flex' : 'none';
         }
 
         function openProposalModal() {
@@ -5133,6 +5248,76 @@
             switchProposalTab('clasificacion');
             renderProposalTables();
             openModal('modalProposal');
+        }
+
+        function openFallasModal() {
+            const container = document.getElementById('fallasContainer');
+            container.innerHTML = '';
+
+            if (!state.fallasModelo || state.fallasModelo.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center; padding: 40px; color: var(--gray-500);">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:16px; opacity:0.5;">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        <p style="font-size: 16px; font-weight: 500; color: var(--gray-700);">Estructura Saludable</p>
+                        <p>No se encontraron incongruencias ni huérfanas en el reporte.</p>
+                    </div>`;
+                openModal('modalFallas');
+                return;
+            }
+
+            // Agrupar fallas por Nivel
+            const grouped = {};
+            state.fallasModelo.forEach(falla => {
+                if (!grouped[falla.nivel]) grouped[falla.nivel] = [];
+                grouped[falla.nivel].push(falla);
+            });
+
+            const levelOrder = ['Cardinal', 'Superior', 'Intermedio', 'Inicial', 'Inicial / Intermedio'];
+
+            levelOrder.forEach(nivel => {
+                if (grouped[nivel]) {
+                    const block = document.createElement('div');
+                    block.className = 'falla-group';
+                    block.style.background = 'white';
+                    block.style.borderRadius = 'var(--radius-lg)';
+                    block.style.padding = '20px';
+                    block.style.boxShadow = 'var(--shadow-sm)';
+                    block.style.border = '1px solid var(--gray-200)';
+                    
+                    let html = `<h3 style="margin: 0 0 16px 0; font-size: 16px; color: var(--salfa-blue); display: flex; align-items: center; gap: 8px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        Nivel ${nivel}
+                    </h3>`;
+
+                    grouped[nivel].forEach(falla => {
+                        const comps = falla.competenciasAfectadas.split(',').map(c => c.trim()).filter(c => c);
+                        let chipsHtml = comps.map(c => `<span style="display:inline-block; background: var(--salfa-red-50); color: var(--salfa-red-dark); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--salfa-red-100);">${c}</span>`).join(' ');
+
+                        html += `
+                            <div style="margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--gray-100);">
+                                <div style="font-weight: 700; color: #B45309; font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                                    <span style="display:inline-block; width: 6px; height: 6px; background: #F59E0B; border-radius: 50%;"></span>
+                                    ${falla.tipoFallo}
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
+                                    ${chipsHtml}
+                                </div>
+                                <div style="font-size: 14px; color: var(--gray-600); line-height: 1.5; background: #F9FAFB; padding: 12px; border-radius: var(--radius-md); border-left: 3px solid #FCD34D;">
+                                    <strong>Recomendación:</strong> ${falla.diagnostico}
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    block.innerHTML = html;
+                    container.appendChild(block);
+                }
+            });
+
+            openModal('modalFallas');
         }
 
         function switchProposalTab(tabName) {
