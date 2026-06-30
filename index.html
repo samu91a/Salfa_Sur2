@@ -10,6 +10,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="icon" type="image/png" href="SALFASUR_Logo2.png">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -2650,6 +2653,9 @@
                     <button class="btn btn-primary" style="justify-content:center; padding:12px; font-weight:600;" onclick="exportCompetenciasList(); closeModal('modalExportType');">
                         Catálogo de Competencias
                     </button>
+                    <button class="btn btn-danger" style="justify-content:center; padding:12px; font-weight:600;" onclick="exportBranchDiagramPDF(); closeModal('modalExportType');">
+                        Exportar Diagrama (PDF)
+                    </button>
                 </div>
             </div>
         </div>
@@ -2987,6 +2993,13 @@
                     nombre: r['Nombre de la Competencia'] || '',
                     descripcion: r['Descripción'] || ''
                 }));
+            } else {
+                state.competenciasTransversales = [
+                    { id: 'T01', nombre: 'Liderazgo Estratégico', descripcion: 'Capacidad para orientar la organización hacia objetivos estratégicos a largo plazo.' },
+                    { id: 'T02', nombre: 'Visión de Negocio', descripcion: 'Comprensión profunda de las tendencias de la industria, el mercado y el modelo de negocio de Salfa Sur.' },
+                    { id: 'T03', nombre: 'Toma de Decisiones Críticas', descripcion: 'Habilidad para tomar decisiones complejas de alto impacto bajo incertidumbre.' },
+                    { id: 'T04', nombre: 'Gestión del Cambio y Transformación', descripcion: 'Habilidad para inspirar y liderar procesos de transformación y adaptación en la empresa.' }
+                ];
             }
 
             // Nueva Hoja: Reporte_Fallas_Modelo
@@ -3000,12 +3013,7 @@
                     diagnostico: r['Diagnóstico / Sugerencia'] || ''
                 }));
             } else {
-                state.competenciasTransversales = [
-                    { id: 'T01', nombre: 'Liderazgo Estratégico', descripcion: 'Capacidad para orientar la organización hacia objetivos estratégicos a largo plazo.' },
-                    { id: 'T02', nombre: 'Visión de Negocio', descripcion: 'Comprensión profunda de las tendencias de la industria, el mercado y el modelo de negocio de Salfa Sur.' },
-                    { id: 'T03', nombre: 'Toma de Decisiones Críticas', descripcion: 'Habilidad para tomar decisiones complejas de alto impacto bajo incertidumbre.' },
-                    { id: 'T04', nombre: 'Gestión del Cambio y Transformación', descripcion: 'Habilidad para inspirar y liderar procesos de transformación y adaptación en la empresa.' }
-                ];
+                state.fallasModelo = [];
             }
 
             // Nueva Hoja: Mapeo_Categorias_Niveles
@@ -3201,7 +3209,7 @@
             showToast('Excel guardado exitosamente', 'success');
         }
 
-        function exportNormalizedReport() {
+        async function exportNormalizedReport() {
             if (!state.excelLoaded) {
                 showToast('Primero carga un archivo Excel', 'error');
                 return;
@@ -3236,18 +3244,20 @@
                     });
                 });
 
-                // Transversales
-                const transComps = state.competenciasTransversales || [];
-                transComps.forEach(comp => {
-                    reportData.push({
-                        'Nombre del Cargo': cargo.nombre,
-                        'Categoría': cargo.categoriaAntigua || 'Sin categoría',
-                        'Nivel Jerárquico': cargo.nivelNuevo,
-                        'Tipo de Competencia': 'Transversal',
-                        'ID Competencia': comp.id,
-                        'Nombre de la Competencia': comp.nombre
+                // Transversales (Solo Cardinal)
+                if (cargo.nivelNuevo === 'Cardinal') {
+                    const transComps = state.competenciasTransversales || [];
+                    transComps.forEach(comp => {
+                        reportData.push({
+                            'Nombre del Cargo': cargo.nombre,
+                            'Categoría': cargo.categoriaAntigua || 'Sin categoría',
+                            'Nivel Jerárquico': cargo.nivelNuevo,
+                            'Tipo de Competencia': 'Transversal',
+                            'ID Competencia': comp.id,
+                            'Nombre de la Competencia': comp.nombre
+                        });
                     });
-                });
+                }
             });
 
             if (reportData.length === 0) {
@@ -3255,25 +3265,63 @@
                 return;
             }
 
-            const wb = XLSX.utils.book_new();
-            const ws = XLSX.utils.json_to_sheet(reportData);
+            const workbook = new ExcelJS.Workbook();
+            const sheet = workbook.addWorksheet('Reporte de Competencias');
 
-            // We add !cols width for better readability
-            ws['!cols'] = [
-                { wch: 40 }, // Nombre del Cargo
-                { wch: 20 }, // Categoría
-                { wch: 15 }, // Nivel
-                { wch: 18 }, // Tipo
-                { wch: 10 }, // ID
-                { wch: 50 }  // Nombre Competencia
+            sheet.columns = [
+                { header: 'Nombre del Cargo', key: 'Nombre del Cargo', width: 40 },
+                { header: 'Categoría', key: 'Categoría', width: 20 },
+                { header: 'Nivel Jerárquico', key: 'Nivel Jerárquico', width: 18 },
+                { header: 'Tipo de Competencia', key: 'Tipo de Competencia', width: 22 },
+                { header: 'ID Competencia', key: 'ID Competencia', width: 15 },
+                { header: 'Nombre de la Competencia', key: 'Nombre de la Competencia', width: 50 }
             ];
 
-            XLSX.utils.book_append_sheet(wb, ws, 'Reporte de Competencias');
-            XLSX.writeFile(wb, 'Reporte_Competencias_SalfaSur.xlsx');
+            reportData.forEach(row => {
+                sheet.addRow(row);
+            });
+
+            // Styling Header
+            sheet.getRow(1).eachCell((cell) => {
+                cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 12 };
+                cell.fill = {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: 'FF1B3A5C' } // Salfa Blue
+                };
+                cell.alignment = { vertical: 'middle', horizontal: 'center' };
+                cell.border = {
+                    bottom: { style: 'medium', color: { argb: 'FFC72028' } } // Salfa Red line
+                };
+            });
+            sheet.getRow(1).height = 25;
+
+            // Styling Rows
+            sheet.eachRow((row, rowNumber) => {
+                if (rowNumber > 1) {
+                    row.eachCell({ includeEmpty: true }, (cell) => {
+                        cell.border = {
+                            bottom: { style: 'thin', color: { argb: 'FFEEEEEE' } }
+                        };
+                        cell.alignment = { vertical: 'middle', wrapText: true };
+                        cell.font = { color: { argb: 'FF1B3A5C' } }; // Colored letters
+                        if (rowNumber % 2 === 0) {
+                            cell.fill = {
+                                type: 'pattern',
+                                pattern: 'solid',
+                                fgColor: { argb: 'FFF1F5F9' } // Zebra highlighting
+                            };
+                        }
+                    });
+                }
+            });
+
+            const buffer = await workbook.xlsx.writeBuffer();
+            saveAs(new Blob([buffer]), 'Reporte_Cargos_SalfaSur.xlsx');
             showToast('Reporte exportado exitosamente', 'success');
         }
 
-        function exportCompetenciasList() {
+        async function exportCompetenciasList() {
             if (!state.excelLoaded && state.competencias.length === 0 && state.competenciasTransversales.length === 0) {
                 showToast('No hay competencias para exportar', 'error');
                 return;
@@ -3288,7 +3336,7 @@
                     'Nombre de la Competencia': c.nombre,
                     'Tipo': 'Transversal',
                     'Nivel': 'Todos',
-                    'Observación / Descripción': c.descripcion || ''
+                    'Dependencia': 'N/A'
                 });
             });
 
@@ -3304,12 +3352,21 @@
                 });
 
             sortedSpecific.forEach(c => {
+                let dependencia = 'Ninguna';
+                const connection = state.conexionesCompetencias.find(conn => conn.idOrigen === c.id);
+                if (connection) {
+                    const connectedComp = state.competencias.find(comp => comp.id === connection.idDestino);
+                    if (connectedComp) {
+                        dependencia = connectedComp.nombreNuevo || connectedComp.nombre;
+                    }
+                }
+
                 reportData.push({
                     'ID Competencia': c.id,
                     'Nombre de la Competencia': c.nombreNuevo || c.nombre,
                     'Tipo': 'Específica',
                     'Nivel': c.nivelNuevo || 'Sin asignar',
-                    'Observación / Descripción': c.justificacionNueva || c.justificacion || ''
+                    'Dependencia': dependencia
                 });
             });
 
@@ -3318,20 +3375,438 @@
                 return;
             }
 
-            const wb = XLSX.utils.book_new();
-            const ws = XLSX.utils.json_to_sheet(reportData);
+            const workbook = new ExcelJS.Workbook();
+            const sheet = workbook.addWorksheet('Competencias Definitivas');
 
-            ws['!cols'] = [
-                { wch: 15 }, // ID
-                { wch: 50 }, // Nombre
-                { wch: 15 }, // Tipo
-                { wch: 15 }, // Nivel
-                { wch: 60 }  // Descripción
+            sheet.columns = [
+                { header: 'ID Competencia', key: 'ID Competencia', width: 15 },
+                { header: 'Nombre de la Competencia', key: 'Nombre de la Competencia', width: 50 },
+                { header: 'Tipo', key: 'Tipo', width: 15 },
+                { header: 'Nivel', key: 'Nivel', width: 15 },
+                { header: 'Dependencia', key: 'Dependencia', width: 45 }
             ];
 
-            XLSX.utils.book_append_sheet(wb, ws, 'Competencias Definitivas');
-            XLSX.writeFile(wb, 'Catalogo_Competencias_SalfaSur.xlsx');
+            reportData.forEach(row => {
+                sheet.addRow(row);
+            });
+
+            // Styling Header
+            sheet.getRow(1).eachCell((cell) => {
+                cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 12 };
+                cell.fill = {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: 'FF1B3A5C' } // Salfa Blue
+                };
+                cell.alignment = { vertical: 'middle', horizontal: 'center' };
+                cell.border = {
+                    bottom: { style: 'medium', color: { argb: 'FFC72028' } } // Salfa Red line
+                };
+            });
+            sheet.getRow(1).height = 25;
+
+            // Styling Rows
+            sheet.eachRow((row, rowNumber) => {
+                if (rowNumber > 1) {
+                    row.eachCell({ includeEmpty: true }, (cell) => {
+                        cell.border = {
+                            bottom: { style: 'thin', color: { argb: 'FFEEEEEE' } }
+                        };
+                        cell.alignment = { vertical: 'middle', wrapText: true };
+                        cell.font = { color: { argb: 'FF1B3A5C' } }; // Colored letters
+                        if (rowNumber % 2 === 0) {
+                            cell.fill = {
+                                type: 'pattern',
+                                pattern: 'solid',
+                                fgColor: { argb: 'FFF1F5F9' } // Zebra highlighting
+                            };
+                        }
+                    });
+                }
+            });
+
+            const buffer = await workbook.xlsx.writeBuffer();
+            saveAs(new Blob([buffer]), 'Catalogo_Competencias_SalfaSur.xlsx');
             showToast('Catálogo de competencias exportado', 'success');
+        }
+
+        // ─── EXPORT BRANCH DIAGRAM (PDF) ─────────────────────────────────────────────
+        function exportBranchDiagramPDF() {
+            if (!state.excelLoaded) {
+                showToast('Primero carga un archivo Excel', 'error');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            const pageW = 297;
+            const pageH = 210;
+
+            // Colors by level
+            const levelColors = {
+                'Cardinal':   { bg: '#8B5CF6', text: '#FFFFFF' },
+                'Superior':   { bg: '#1B3A5C', text: '#FFFFFF' },
+                'Intermedio': { bg: '#C72028', text: '#FFFFFF' },
+                'Inicial':    { bg: '#475569', text: '#FFFFFF' }
+            };
+            const transColor = { bg: '#0D9488', text: '#FFFFFF' }; // Teal for transversales
+
+            const levelOrder = ['Cardinal', 'Superior', 'Intermedio', 'Inicial'];
+
+            // Layout constants — use full page
+            const headerH = 17.5;
+            const footerH = 10;
+            const contentTop = headerH + 6;
+            const contentBottom = pageH - footerH;
+            const contentH = contentBottom - contentTop;
+            const transversalPanelW = 48;
+            const treeAreaLeft = transversalPanelW + 12;
+            const treeAreaW = pageW - treeAreaLeft - 10;
+
+            // Node dimensions
+            const nodeW = 46;
+            const nodeH = 22;
+            // Fixed Y positions for each level (evenly distributed)
+            const levelGap = (contentH - nodeH) / 3;
+            const levelY = {};
+            levelOrder.forEach((lvl, i) => {
+                levelY[lvl] = contentTop + i * levelGap;
+            });
+
+            // Transversales from state
+            const transversales = state.competenciasTransversales || [];
+
+            // Helper: find comp by id
+            function findComp(id) {
+                return state.competencias.find(c => c.id === id);
+            }
+            function compName(comp) {
+                return comp ? (comp.nombreNuevo || comp.nombre) : '???';
+            }
+
+            // Build tree from a Cardinal comp downward
+            function buildBranch(cardinalComp) {
+                const tree = { comp: cardinalComp, level: 'Cardinal', children: [] };
+
+                const superiorConns = state.conexionesCompetencias.filter(cn => cn.idDestino === cardinalComp.id && cn.nivelDestino === 'Cardinal');
+                superiorConns.forEach(cn => {
+                    const supComp = findComp(cn.idOrigen);
+                    if (!supComp || supComp.nivelNuevo !== 'Superior') return;
+                    const supNode = { comp: supComp, level: 'Superior', children: [] };
+
+                    const intConns = state.conexionesCompetencias.filter(cn2 => cn2.idDestino === supComp.id && cn2.nivelDestino === 'Superior');
+                    intConns.forEach(cn2 => {
+                        const intComp = findComp(cn2.idOrigen);
+                        if (!intComp || intComp.nivelNuevo !== 'Intermedio') return;
+                        const intNode = { comp: intComp, level: 'Intermedio', children: [] };
+
+                        const iniConns = state.conexionesCompetencias.filter(cn3 => cn3.idDestino === intComp.id && cn3.nivelDestino === 'Intermedio');
+                        iniConns.forEach(cn3 => {
+                            const iniComp = findComp(cn3.idOrigen);
+                            if (!iniComp || iniComp.nivelNuevo !== 'Inicial') return;
+                            intNode.children.push({ comp: iniComp, level: 'Inicial', children: [] });
+                        });
+
+                        supNode.children.push(intNode);
+                    });
+
+                    tree.children.push(supNode);
+                });
+
+                return tree;
+            }
+
+            // Count total leaf-width of a node
+            function treeWidth(node) {
+                if (node.children.length === 0) return 1;
+                return node.children.reduce((sum, ch) => sum + treeWidth(ch), 0);
+            }
+
+            // Hex to RGB
+            function hexToRgb(hex) {
+                const r = parseInt(hex.slice(1, 3), 16);
+                const g = parseInt(hex.slice(3, 5), 16);
+                const b = parseInt(hex.slice(5, 7), 16);
+                return [r, g, b];
+            }
+
+            // Draw a rounded rectangle
+            function drawRoundedRect(x, y, w, h, r, fillColor) {
+                const rgb = hexToRgb(fillColor);
+                doc.setFillColor(rgb[0], rgb[1], rgb[2]);
+                doc.roundedRect(x, y, w, h, r, r, 'F');
+            }
+
+            // Draw text centered in a box with word-wrap
+            function drawNodeText(text, x, y, w, h, textColor, fontSize) {
+                const rgb = hexToRgb(textColor);
+                doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+                doc.setFontSize(fontSize || 8);
+                doc.setFont('helvetica', 'bold');
+
+                const maxCharsPerLine = Math.floor(w / 2.2);
+                const words = text.split(' ');
+                const lines = [];
+                let currentLine = '';
+                words.forEach(word => {
+                    if ((currentLine + ' ' + word).trim().length > maxCharsPerLine) {
+                        if (currentLine) lines.push(currentLine.trim());
+                        currentLine = word;
+                    } else {
+                        currentLine = (currentLine + ' ' + word).trim();
+                    }
+                });
+                if (currentLine) lines.push(currentLine.trim());
+
+                const lineHeight = (fontSize || 8) * 0.45;
+                const totalTextH = lines.length * lineHeight;
+                const startTextY = y + (h - totalTextH) / 2 + lineHeight * 0.7;
+
+                lines.forEach((line, i) => {
+                    doc.text(line, x + w / 2, startTextY + i * lineHeight, { align: 'center' });
+                });
+            }
+
+            // Draw a node
+            function drawNode(name, levelLabel, x, y, w, h, levelKey) {
+                const colors = levelColors[levelKey] || levelColors['Inicial'];
+                drawRoundedRect(x, y, w, h, 3, colors.bg);
+
+                // Level label
+                doc.setFontSize(5.5);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(255, 255, 255);
+                doc.text(levelLabel.toUpperCase(), x + w / 2, y + 4.5, { align: 'center' });
+
+                // Comp name
+                drawNodeText(name, x, y + 5, w, h - 6, colors.text, 7.5);
+            }
+
+            // Draw header
+            function drawPageHeader(title, pageNum, totalPages) {
+                const blueRgb = hexToRgb('#1B3A5C');
+                doc.setFillColor(blueRgb[0], blueRgb[1], blueRgb[2]);
+                doc.rect(0, 0, pageW, 16, 'F');
+
+                const redRgb = hexToRgb('#C72028');
+                doc.setFillColor(redRgb[0], redRgb[1], redRgb[2]);
+                doc.rect(0, 16, pageW, 1.5, 'F');
+
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(13);
+                doc.setFont('helvetica', 'bold');
+                doc.text('SALFA SUR', 10, 10.5);
+
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'normal');
+                doc.text('  |  Dependencia de Competencias — ' + title, 42, 10.5);
+
+                doc.setFontSize(8);
+                doc.text(`Pág ${pageNum}/${totalPages}`, pageW - 10, 10.5, { align: 'right' });
+            }
+
+            // Draw transversales panel on the left — compact card design
+            function drawTransversalesPanel() {
+                const panelX = 6;
+                const panelY = contentTop;
+                const panelH = contentH;
+                const innerW = transversalPanelW - 2;
+
+                // Panel background with subtle shadow effect
+                doc.setFillColor(248, 250, 252);
+                doc.roundedRect(panelX, panelY, innerW, panelH, 4, 4, 'F');
+
+                // Panel border
+                doc.setDrawColor(209, 213, 219);
+                doc.setLineWidth(0.4);
+                doc.roundedRect(panelX, panelY, innerW, panelH, 4, 4, 'S');
+
+                // Header bar
+                const tealRgb = hexToRgb(transColor.bg);
+                doc.setFillColor(tealRgb[0], tealRgb[1], tealRgb[2]);
+                doc.roundedRect(panelX, panelY, innerW, 12, 4, 4, 'F');
+                doc.rect(panelX, panelY + 8, innerW, 4, 'F');
+
+                // Header text
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(6.5);
+                doc.setFont('helvetica', 'bold');
+                doc.text('COMPETENCIAS', panelX + innerW / 2, panelY + 5, { align: 'center' });
+                doc.text('TRANSVERSALES', panelX + innerW / 2, panelY + 9, { align: 'center' });
+
+                // Subtitle badge
+                const badgeW = 38;
+                const badgeX = panelX + (innerW - badgeW) / 2;
+                const badgeY = panelY + 14.5;
+                doc.setFillColor(204, 251, 241);
+                doc.roundedRect(badgeX, badgeY, badgeW, 5, 2.5, 2.5, 'F');
+                doc.setTextColor(tealRgb[0], tealRgb[1], tealRgb[2]);
+                doc.setFontSize(5);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Aplican a todos los niveles', panelX + innerW / 2, badgeY + 3.5, { align: 'center' });
+
+                // Transversales list — compact cards
+                const listStartY = panelY + 23;
+                const availableH = panelH - 27;
+                const cardGap = 2.5;
+                const cardH = transversales.length > 0 ? Math.min(22, (availableH - (transversales.length - 1) * cardGap) / transversales.length) : 22;
+
+                transversales.forEach((t, i) => {
+                    const cardY = listStartY + i * (cardH + cardGap);
+
+                    // Card background
+                    doc.setFillColor(255, 255, 255);
+                    doc.roundedRect(panelX + 3, cardY, innerW - 6, cardH, 2, 2, 'F');
+
+                    // Left color accent bar
+                    doc.setFillColor(tealRgb[0], tealRgb[1], tealRgb[2]);
+                    doc.roundedRect(panelX + 3, cardY, 2, cardH, 1, 1, 'F');
+
+                    // ID badge
+                    doc.setFillColor(240, 253, 250);
+                    doc.roundedRect(panelX + 7.5, cardY + 1.5, 10, 4, 1.5, 1.5, 'F');
+                    doc.setTextColor(tealRgb[0], tealRgb[1], tealRgb[2]);
+                    doc.setFontSize(4.5);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(t.id || '', panelX + 12.5, cardY + 4.2, { align: 'center' });
+
+                    // Name text
+                    doc.setTextColor(30, 41, 59);
+                    doc.setFontSize(6);
+                    doc.setFont('helvetica', 'bold');
+
+                    const maxTextW = innerW - 14;
+                    const splitLines = doc.splitTextToSize(t.nombre || '', maxTextW);
+                    const nameStartY = cardY + 7.5;
+                    splitLines.forEach((ln, li) => {
+                        if (li < 3) { // max 3 lines
+                            doc.text(ln, panelX + 7.5, nameStartY + li * 3.2);
+                        }
+                    });
+                });
+            }
+
+            // Draw legend at footer
+            function drawLegend() {
+                const startX = 10;
+                const startY = pageH - 8;
+                let x = startX;
+
+                levelOrder.forEach(level => {
+                    const colors = levelColors[level];
+                    const rgb = hexToRgb(colors.bg);
+                    doc.setFillColor(rgb[0], rgb[1], rgb[2]);
+                    doc.rect(x, startY, 4, 4, 'F');
+                    doc.setTextColor(60, 60, 60);
+                    doc.setFontSize(6.5);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text(level, x + 6, startY + 3);
+                    x += 28;
+                });
+
+                // Transversal legend
+                const tRgb = hexToRgb(transColor.bg);
+                doc.setFillColor(tRgb[0], tRgb[1], tRgb[2]);
+                doc.rect(x, startY, 4, 4, 'F');
+                doc.setTextColor(60, 60, 60);
+                doc.text('Transversal', x + 6, startY + 3);
+            }
+
+            // Position & draw tree with fixed level Y positions
+            function layoutAndDraw(tree) {
+                const nodeGap = 6;
+
+                // Assign X positions recursively
+                function assignPositions(node, startX) {
+                    const width = treeWidth(node);
+                    const totalW = width * (nodeW + nodeGap) - nodeGap;
+                    const x = startX + totalW / 2 - nodeW / 2;
+                    const y = levelY[node.level];
+                    node._x = x;
+                    node._y = y;
+                    node._w = nodeW;
+                    node._h = nodeH;
+
+                    let childStartX = startX;
+                    node.children.forEach(child => {
+                        const childW = treeWidth(child) * (nodeW + nodeGap) - nodeGap;
+                        assignPositions(child, childStartX);
+                        childStartX += childW + nodeGap;
+                    });
+                }
+
+                const totalWidth = treeWidth(tree) * (nodeW + nodeGap) - nodeGap;
+                const treeStartX = treeAreaLeft + (treeAreaW - totalWidth) / 2;
+                assignPositions(tree, Math.max(treeAreaLeft, treeStartX));
+
+                // Draw connections (behind nodes)
+                function drawConnections(node) {
+                    node.children.forEach(child => {
+                        const colors = levelColors[node.level] || levelColors['Cardinal'];
+                        const rgb = hexToRgb(colors.bg);
+                        doc.setDrawColor(rgb[0], rgb[1], rgb[2]);
+                        doc.setLineWidth(0.6);
+
+                        const fromX = node._x + node._w / 2;
+                        const fromY = node._y + node._h;
+                        const toX = child._x + child._w / 2;
+                        const toY = child._y;
+                        const midY = (fromY + toY) / 2;
+
+                        doc.line(fromX, fromY, fromX, midY);
+                        doc.line(fromX, midY, toX, midY);
+                        doc.line(toX, midY, toX, toY);
+
+                        drawConnections(child);
+                    });
+                }
+
+                // Draw nodes
+                function drawNodes(node) {
+                    drawNode(compName(node.comp), node.level, node._x, node._y, node._w, node._h, node.level);
+                    node.children.forEach(child => drawNodes(child));
+                }
+
+                drawConnections(tree);
+                drawNodes(tree);
+            }
+
+            // Get all Cardinal competencies
+            const cardinalComps = state.competencias.filter(c => c.nivelNuevo === 'Cardinal' && c.estado !== 'Eliminada');
+
+            if (cardinalComps.length === 0) {
+                showToast('No hay competencias Cardinal para generar el diagrama', 'error');
+                return;
+            }
+
+            // Build all branches
+            const branches = cardinalComps.map(c => buildBranch(c));
+            const totalPages = branches.length;
+
+            branches.forEach((tree, idx) => {
+                if (idx > 0) doc.addPage();
+
+                drawPageHeader(compName(tree.comp), idx + 1, totalPages);
+                drawTransversalesPanel();
+
+                if (tree.children.length === 0) {
+                    // No connections — draw solo node centered in tree area
+                    const soloX = treeAreaLeft + treeAreaW / 2 - 30;
+                    drawNode(compName(tree.comp), 'Cardinal', soloX, levelY['Cardinal'], 60, 22, 'Cardinal');
+
+                    doc.setTextColor(120, 120, 120);
+                    doc.setFontSize(9);
+                    doc.setFont('helvetica', 'italic');
+                    doc.text('Sin competencias conectadas en niveles inferiores', treeAreaLeft + treeAreaW / 2, levelY['Superior'] + 10, { align: 'center' });
+                } else {
+                    layoutAndDraw(tree);
+                }
+
+                drawLegend();
+            });
+
+            doc.save('Diagrama_Dependencia_Competencias_SalfaSur.pdf');
+            showToast('Diagrama PDF exportado exitosamente', 'success');
         }
 
         // ─── DRAG & DROP SETUP ──────────────────────────────────────────────────────
