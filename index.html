@@ -1908,29 +1908,7 @@
                         Exportar Reporte
                     </button>
                 </div>
-                <div class="excel-status">
-                    <div class="excel-dot" id="excelDot"></div>
-                    <span id="excelStatusText">Sin archivo cargado</span>
-                </div>
-                <button class="btn-excel" onclick="document.getElementById('excel-file-input').click()">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="17 8 12 3 7 8" />
-                        <line x1="12" y1="3" x2="12" y2="15" />
-                    </svg>
-                    Cargar Excel
-                </button>
-                <button class="btn-excel" onclick="saveExcel()"
-                    style="margin-top:6px;background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.3);">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="7 10 12 15 17 10" />
-                        <line x1="12" y1="15" x2="12" y2="3" />
-                    </svg>
-                    Guardar Excel
-                </button>
+
             </div>
         </aside>
 
@@ -1948,18 +1926,6 @@
                             específicas.</p>
                     </div>
                     <div class="header-actions">
-                        <button class="btn btn-success" id="btn-propuesta-dashboard" onclick="openProposalModal()"
-                            style="display:none; background-color: var(--salfa-blue); color: white;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                <polyline points="14 2 14 8 20 8" />
-                                <line x1="16" y1="13" x2="8" y2="13" />
-                                <line x1="16" y1="17" x2="8" y2="17" />
-                                <polyline points="10 9 9 9 8 9" />
-                            </svg>
-                            Mostrar Propuesta
-                        </button>
                     </div>
                 </div>
 
@@ -2025,18 +1991,6 @@
                             </svg>
                             Nueva Competencia
                         </button>
-                        <button class="btn btn-success" id="btn-propuesta-competencias" onclick="openProposalModal()"
-                            style="display:none; background-color: var(--salfa-blue); color: white;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                <polyline points="14 2 14 8 20 8" />
-                                <line x1="16" y1="13" x2="8" y2="13" />
-                                <line x1="16" y1="17" x2="8" y2="17" />
-                                <polyline points="10 9 9 9 8 9" />
-                            </svg>
-                            Mostrar Propuesta
-                        </button>
                     </div>
                 </div>
 
@@ -2070,8 +2024,8 @@
                         <label class="label">Nivel Nuevo</label>
                         <select class="select-input" id="filterNivel" onchange="filterCompetencias()">
                             <option value="">Todos</option>
-                            <option value="Cardinal">Cardinal</option>
-                            <option value="Superior">Superior</option>
+                            <option value="Superior Estratégico">Superior Estratégico</option>
+                            <option value="Superior Táctico">Superior Táctico</option>
                             <option value="Intermedio">Intermedio</option>
                             <option value="Inicial">Inicial</option>
                             <option value="Pendiente">Pendiente</option>
@@ -2088,7 +2042,6 @@
                             <tr>
                                 <th style="width:60px;">ID</th>
                                 <th>Nombre de la Competencia</th>
-                                <th>Cargos Asociados (Antiguo)</th>
                                 <th style="width:120px;">Nivel Nuevo</th>
                                 <th style="width:100px;">Estado</th>
                                 <th style="width:140px;">Acciones</th>
@@ -2141,30 +2094,30 @@
                         <div class="level-header cardinal"
                             style="background: linear-gradient(135deg, #7C3AED, #8B5CF6);">
                             <div>
-                                <div class="level-title">Cardinal</div>
-                                <div class="level-subtitle">Estrategia y alta dirección</div>
+                                <div class="level-title">Superior Estratégico</div>
+                                <div class="level-subtitle">Gerencias Corporativas y de Sucursales</div>
                             </div>
-                            <span class="level-count" id="cargosCardinalCount">0</span>
+                            <span class="level-count" id="cargosSupEstrategicoCount">0</span>
                         </div>
-                        <div class="level-body cargo-pool" id="cargosCardinal" data-level="Cardinal">
+                        <div class="level-body cargo-pool" id="cargosSupEstrategico" data-level="Superior Estratégico">
                         </div>
                     </div>
                     <div class="level-column">
                         <div class="level-header superior">
                             <div>
-                                <div class="level-title">Superior</div>
-                                <div class="level-subtitle">Estrategia, dirección y negocio</div>
+                                <div class="level-title">Superior Táctico</div>
+                                <div class="level-subtitle">Jefaturas Corporativas y de Sucursal</div>
                             </div>
-                            <span class="level-count" id="cargosSuperiorCount">0</span>
+                            <span class="level-count" id="cargosSupTacticoCount">0</span>
                         </div>
-                        <div class="level-body cargo-pool" id="cargosSuperior" data-level="Superior">
+                        <div class="level-body cargo-pool" id="cargosSupTactico" data-level="Superior Táctico">
                         </div>
                     </div>
                     <div class="level-column">
                         <div class="level-header intermedio">
                             <div>
                                 <div class="level-title">Intermedio</div>
-                                <div class="level-subtitle">Coordinación, procesos y táctica</div>
+                                <div class="level-subtitle">Supervisores, Analistas, Adm. y Ventas</div>
                             </div>
                             <span class="level-count" id="cargosIntermedioCount">0</span>
                         </div>
@@ -2175,7 +2128,7 @@
                         <div class="level-header inicial">
                             <div>
                                 <div class="level-title">Inicial</div>
-                                <div class="level-subtitle">Autogestión, operación y servicio</div>
+                                <div class="level-subtitle">Auxiliares</div>
                             </div>
                             <span class="level-count" id="cargosInicialCount">0</span>
                         </div>
@@ -2267,8 +2220,8 @@
                         <label class="label">Filtrar por Nivel</label>
                         <select class="select-input" id="asignacionFilterNivel" onchange="renderAsignacionView()">
                             <option value="">Todos los niveles</option>
-                            <option value="Cardinal">Cardinal</option>
-                            <option value="Superior">Superior</option>
+                            <option value="Superior Estratégico">Superior Estratégico</option>
+                            <option value="Superior Táctico">Superior Táctico</option>
                             <option value="Intermedio">Intermedio</option>
                             <option value="Inicial">Inicial</option>
                         </select>
@@ -2324,9 +2277,9 @@
             <section class="view" id="view-transversales">
                 <div class="page-header">
                     <div>
-                        <h1 class="page-title">Competencias Transversales</h1>
-                        <p class="page-description">Definición y gestión de competencias transversales asociadas
-                            automáticamente a todos los cargos de la empresa.</p>
+                        <h1 class="page-title">Competencias Transversales <span class="badge badge-cardinal" style="font-size:12px;vertical-align:middle;margin-left:8px;">Nivel Cardinal</span></h1>
+                        <p class="page-description">Definición y gestión de competencias transversales del <strong>Nivel Cardinal</strong>, aplicadas
+                            automáticamente a todos los cargos de la empresa como competencias cardinales de base.</p>
                     </div>
                     <div class="header-actions">
                         <button class="btn btn-primary" onclick="openAddTransversalModal()">
@@ -2378,8 +2331,8 @@
                     <label class="label">Asignar al Nivel</label>
                     <select class="select-input" id="modalLevelSelect">
                         <option value="Pendiente">— Pendiente —</option>
-                        <option value="Cardinal">Cardinal</option>
-                        <option value="Superior">Superior</option>
+                        <option value="Superior Estratégico">Superior Estratégico</option>
+                        <option value="Superior Táctico">Superior Táctico</option>
                         <option value="Intermedio">Intermedio</option>
                         <option value="Inicial">Inicial</option>
                     </select>
@@ -2500,10 +2453,10 @@
             <div class="modal-3d-canvas-wrapper" id="canvas3DWrapper">
                 <div class="modal-3d-legend">
                     <div class="legend-item">
-                        <div class="legend-dot" style="background:#8B5CF6;"></div>Cardinal
+                        <div class="legend-dot" style="background:#8B5CF6;"></div>Superior Estratégico
                     </div>
                     <div class="legend-item">
-                        <div class="legend-dot" style="background:#1B3A5C;"></div>Superior
+                        <div class="legend-dot" style="background:#1B3A5C;"></div>Superior Táctico
                     </div>
                     <div class="legend-item">
                         <div class="legend-dot" style="background:#C72028;"></div>Intermedio
@@ -2561,8 +2514,8 @@
                     <label class="label">Asignar al Nivel</label>
                     <select class="select-input" id="modalAddCargoLevel">
                         <option value="Pendiente">— Sin asignar (Pendiente) —</option>
-                        <option value="Cardinal">Cardinal</option>
-                        <option value="Superior">Superior</option>
+                        <option value="Superior Estratégico">Superior Estratégico</option>
+                        <option value="Superior Táctico">Superior Táctico</option>
                         <option value="Intermedio">Intermedio</option>
                         <option value="Inicial">Inicial</option>
                     </select>
@@ -2592,8 +2545,8 @@
                     <label class="label">Nivel Jerárquico *</label>
                     <select class="select-input" id="modalAddCompLevel">
                         <option value="Pendiente">— Pendiente —</option>
-                        <option value="Cardinal">Cardinal</option>
-                        <option value="Superior">Superior</option>
+                        <option value="Superior Estratégico">Superior Estratégico</option>
+                        <option value="Superior Táctico">Superior Táctico</option>
                         <option value="Intermedio">Intermedio</option>
                         <option value="Inicial">Inicial</option>
                     </select>
@@ -2647,14 +2600,14 @@
             <div class="modal-body" style="text-align:center;">
                 <p style="margin-bottom:24px; color:var(--gray-600);">¿Qué tipo de reporte desea exportar a Excel?</p>
                 <div style="display:flex; flex-direction:column; gap:12px;">
-                    <button class="btn btn-outline" style="justify-content:center; padding:12px; font-weight:600;" onclick="exportNormalizedReport(); closeModal('modalExportType');">
-                        Asignación de Cargos
+                    <button class="btn btn-danger" style="justify-content:center; padding:12px; font-weight:600;" onclick="exportBranchDiagramPDF(); closeModal('modalExportType');">
+                        Exportar Diagrama (PDF)
                     </button>
                     <button class="btn btn-primary" style="justify-content:center; padding:12px; font-weight:600;" onclick="exportCompetenciasList(); closeModal('modalExportType');">
                         Catálogo de Competencias
                     </button>
-                    <button class="btn btn-danger" style="justify-content:center; padding:12px; font-weight:600;" onclick="exportBranchDiagramPDF(); closeModal('modalExportType');">
-                        Exportar Diagrama (PDF)
+                    <button class="btn btn-outline" style="justify-content:center; padding:12px; font-weight:600;" onclick="exportNormalizedReport(); closeModal('modalExportType');">
+                        Asignación de Cargos
                     </button>
                 </div>
             </div>
@@ -2682,122 +2635,6 @@
         </div>
     </div>
 
-    <!-- ═══ MODAL: PROPOSAL ═══ -->
-    <div class="modal-overlay" id="modalProposal">
-        <div class="modal" style="max-width: 900px; width: 95%;">
-            <div class="modal-header">
-                <div>
-                    <h2 class="modal-title">Propuesta de Reestructuración de Competencias</h2>
-                    <p style="font-size:12px;color:var(--gray-500);margin-top:2px;">Contraste entre los datos actuales
-                        de la herramienta y la propuesta taxonómica del archivo Excel.</p>
-                </div>
-                <button class="modal-close" onclick="closeModal('modalProposal')">&times;</button>
-            </div>
-            <div class="modal-body" style="padding: 16px; display: flex; flex-direction: column; min-height: 450px;">
-                <!-- Modal Tabs -->
-                <div class="tabs" style="margin-bottom: 16px;">
-                    <button class="tab active" id="tab-prop-clasificacion" onclick="switchProposalTab('clasificacion')">
-                        Clasificación Sugerida (<span id="count-prop-clasificacion">0</span>)
-                    </button>
-                    <button class="tab" id="tab-prop-eliminacion" onclick="switchProposalTab('eliminacion')">
-                        Eliminaciones Sugeridas (<span id="count-prop-eliminacion">0</span>)
-                    </button>
-                    <button class="tab" id="tab-prop-no-incluidas" onclick="switchProposalTab('no-incluidas')">
-                        No Incluidas en Propuesta (<span id="count-prop-no-incluidas">0</span>)
-                    </button>
-                </div>
-
-                <!-- Tab Content: Clasificacion -->
-                <div class="proposal-tab-content active" id="content-prop-clasificacion"
-                    style="flex: 1; display: flex; flex-direction: column;">
-                    <div
-                        style="margin-bottom:12px;font-size:12.5px;color:var(--gray-600);background:var(--salfa-blue-50);padding:10px 14px;border-radius:var(--radius-md);border:1px solid var(--salfa-blue-100);">
-                        Esta pestaña muestra las competencias que se reubicarán en los niveles <strong>Superior,
-                            Intermedio o Inicial</strong> según la propuesta.
-                    </div>
-                    <div class="table-container" style="max-height: 300px; overflow-y: auto;">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th style="width:60px;">ID</th>
-                                    <th>Competencia (Propuesta)</th>
-                                    <th style="width:140px;">Nivel Actual</th>
-                                    <th style="width:140px;">Nivel Propuesto</th>
-                                    <th style="width:120px;text-align:center;">Estado</th>
-                                </tr>
-                            </thead>
-                            <tbody id="table-prop-clasificacion-body">
-                                <!-- Populated by JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Tab Content: Eliminacion -->
-                <div class="proposal-tab-content" id="content-prop-eliminacion"
-                    style="display: none; flex: 1; flex-direction: column;">
-                    <div
-                        style="margin-bottom:12px;font-size:12.5px;color:var(--gray-600);background:var(--salfa-red-50);padding:10px 14px;border-radius:var(--radius-md);border:1px solid var(--salfa-red-100);">
-                        Esta pestaña muestra las competencias que serán marcadas como <strong>Eliminadas</strong> con su
-                        respectiva justificación.
-                    </div>
-                    <div class="table-container" style="max-height: 300px; overflow-y: auto;">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th style="width:60px;">ID</th>
-                                    <th>Competencia</th>
-                                    <th style="width:140px;">Nivel Actual</th>
-                                    <th>Razón de Eliminación</th>
-                                    <th style="width:120px;text-align:center;">Estado</th>
-                                </tr>
-                            </thead>
-                            <tbody id="table-prop-eliminacion-body">
-                                <!-- Populated by JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Tab Content: No Incluidas -->
-                <div class="proposal-tab-content" id="content-prop-no-incluidas"
-                    style="display: none; flex: 1; flex-direction: column;">
-                    <div
-                        style="margin-bottom:12px;font-size:12.5px;color:var(--gray-600);background:var(--gray-100);padding:10px 14px;border-radius:var(--radius-md);border:1px solid var(--gray-200);">
-                        Competencias que se encuentran en el sistema actual pero no están mencionadas en la propuesta
-                        del Excel. <strong>Permanecerán sin cambios.</strong>
-                    </div>
-                    <div class="table-container" style="max-height: 300px; overflow-y: auto;">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th style="width:60px;">ID</th>
-                                    <th>Competencia</th>
-                                    <th style="width:140px;">Nivel Actual</th>
-                                    <th style="width:140px;">Estado Actual</th>
-                                    <th>Acción</th>
-                                </tr>
-                            </thead>
-                            <tbody id="table-prop-no-incluidas-body">
-                                <!-- Populated by JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer"
-                style="padding: 12px 24px; border-top: 1px solid var(--gray-100); display: flex; justify-content: space-between; align-items: center;">
-                <div style="font-size:12px;color:var(--gray-500);" id="proposal-summary-text">
-                    Se detectaron diferencias en 0 competencias.
-                </div>
-                <div style="display: flex; gap: 8px;">
-                    <button class="btn btn-ghost" onclick="closeModal('modalProposal')">Cancelar</button>
-                    <button class="btn btn-success" id="btn-aceptar-propuesta" onclick="acceptProposal()">Aceptar
-                        Propuesta</button>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- ═══════════════════════════════════════════════════════════════════════════
      JAVASCRIPT ENGINE
@@ -3028,8 +2865,8 @@
                 });
             } else {
                 state.mapeoCategorias = {
-                    'Subgerente': 'Cardinal',
-                    'Jefe': 'Superior',
+                    'Subgerente': 'Superior Estratégico',
+                    'Jefe': 'Superior Táctico',
                     'Coordinador': 'Intermedio',
                     'Supervisor': 'Intermedio',
                     'Facilitador': 'Intermedio',
@@ -3186,8 +3023,8 @@
 
             // Hoja 10: Jerarquia_Cargos (static)
             const jerData = [
-                { 'Nivel': 'Cardinal (Antiguo)', 'Tipo de Cargo 1': 'GG', 'Tipo de Cargo 2': 'Gerente Corporativo', 'Tipo de Cargo 3': 'Gerente Sucursal' },
-                { 'Nivel': 'Superior (Antiguo)', 'Tipo de Cargo 1': 'Jefes Corporativo', 'Tipo de Cargo 2': 'Jefe Sucursal', 'Tipo de Cargo 3': '' },
+                { 'Nivel': 'Superior Estratégico (Antiguo)', 'Tipo de Cargo 1': 'GG', 'Tipo de Cargo 2': 'Gerente Corporativo', 'Tipo de Cargo 3': 'Gerente Sucursal' },
+                { 'Nivel': 'Superior Táctico (Antiguo)', 'Tipo de Cargo 1': 'Jefes Corporativo', 'Tipo de Cargo 2': 'Jefe Sucursal', 'Tipo de Cargo 3': '' },
                 { 'Nivel': 'Intermedio (Antiguo)', 'Tipo de Cargo 1': 'Analista', 'Tipo de Cargo 2': 'Supervisor/Coordinador/Facilitador/Encargado', 'Tipo de Cargo 3': 'Adm. y Asistente' },
                 { 'Nivel': 'Inicial (Antiguo)', 'Tipo de Cargo 1': 'Auxiliar', 'Tipo de Cargo 2': 'Productivo', 'Tipo de Cargo 3': '' },
             ];
@@ -3218,7 +3055,7 @@
             const reportData = [];
 
             // Sort cargos by level and name
-            const levelOrder = { 'Cardinal': 1, 'Superior': 2, 'Intermedio': 3, 'Inicial': 4, 'Pendiente': 5 };
+            const levelOrder = { 'Superior Estratégico': 1, 'Superior Táctico': 2, 'Intermedio': 3, 'Inicial': 4, 'Pendiente': 5 };
             const sortedCargos = [...state.cargos].sort((a, b) => {
                 if (levelOrder[a.nivelNuevo] !== levelOrder[b.nivelNuevo]) {
                     return (levelOrder[a.nivelNuevo] || 99) - (levelOrder[b.nivelNuevo] || 99);
@@ -3244,20 +3081,18 @@
                     });
                 });
 
-                // Transversales (Solo Cardinal)
-                if (cargo.nivelNuevo === 'Cardinal') {
-                    const transComps = state.competenciasTransversales || [];
-                    transComps.forEach(comp => {
-                        reportData.push({
-                            'Nombre del Cargo': cargo.nombre,
-                            'Categoría': cargo.categoriaAntigua || 'Sin categoría',
-                            'Nivel Jerárquico': cargo.nivelNuevo,
-                            'Tipo de Competencia': 'Transversal',
-                            'ID Competencia': comp.id,
-                            'Nombre de la Competencia': comp.nombre
-                        });
+                // Transversales
+                const transComps = state.competenciasTransversales || [];
+                transComps.forEach(comp => {
+                    reportData.push({
+                        'Nombre del Cargo': cargo.nombre,
+                        'Categoría': cargo.categoriaAntigua || 'Sin categoría',
+                        'Nivel Jerárquico': cargo.nivelNuevo,
+                        'Tipo de Competencia': 'Transversal',
+                        'ID Competencia': comp.id,
+                        'Nombre de la Competencia': comp.nombre
                     });
-                }
+                });
             });
 
             if (reportData.length === 0) {
@@ -3341,7 +3176,7 @@
             });
 
             // 2. Competencias Específicas
-            const levelOrder = { 'Cardinal': 1, 'Superior': 2, 'Intermedio': 3, 'Inicial': 4 };
+            const levelOrder = { 'Superior Estratégico': 1, 'Superior Táctico': 2, 'Intermedio': 3, 'Inicial': 4 };
             const sortedSpecific = state.competencias
                 .filter(c => c.estado !== 'Eliminada')
                 .sort((a, b) => {
@@ -3444,14 +3279,14 @@
 
             // Colors by level
             const levelColors = {
-                'Cardinal':   { bg: '#8B5CF6', text: '#FFFFFF' },
-                'Superior':   { bg: '#1B3A5C', text: '#FFFFFF' },
+                'Superior Estratégico':   { bg: '#8B5CF6', text: '#FFFFFF' },
+                'Superior Táctico':   { bg: '#1B3A5C', text: '#FFFFFF' },
                 'Intermedio': { bg: '#C72028', text: '#FFFFFF' },
                 'Inicial':    { bg: '#475569', text: '#FFFFFF' }
             };
             const transColor = { bg: '#0D9488', text: '#FFFFFF' }; // Teal for transversales
 
-            const levelOrder = ['Cardinal', 'Superior', 'Intermedio', 'Inicial'];
+            const levelOrder = ['Superior Estratégico', 'Superior Táctico', 'Intermedio', 'Inicial'];
 
             // Layout constants — use full page
             const headerH = 17.5;
@@ -3484,17 +3319,17 @@
                 return comp ? (comp.nombreNuevo || comp.nombre) : '???';
             }
 
-            // Build tree from a Cardinal comp downward
-            function buildBranch(cardinalComp) {
-                const tree = { comp: cardinalComp, level: 'Cardinal', children: [] };
+            // Build tree from a Superior Estratégico comp downward
+            function buildBranch(supEstComp) {
+                const tree = { comp: supEstComp, level: 'Superior Estratégico', children: [] };
 
-                const superiorConns = state.conexionesCompetencias.filter(cn => cn.idDestino === cardinalComp.id && cn.nivelDestino === 'Cardinal');
-                superiorConns.forEach(cn => {
-                    const supComp = findComp(cn.idOrigen);
-                    if (!supComp || supComp.nivelNuevo !== 'Superior') return;
-                    const supNode = { comp: supComp, level: 'Superior', children: [] };
+                const supTacticoConns = state.conexionesCompetencias.filter(cn => cn.idDestino === supEstComp.id && cn.nivelDestino === 'Superior Estratégico');
+                supTacticoConns.forEach(cn => {
+                    const supTacComp = findComp(cn.idOrigen);
+                    if (!supTacComp || supTacComp.nivelNuevo !== 'Superior Táctico') return;
+                    const supTacNode = { comp: supTacComp, level: 'Superior Táctico', children: [] };
 
-                    const intConns = state.conexionesCompetencias.filter(cn2 => cn2.idDestino === supComp.id && cn2.nivelDestino === 'Superior');
+                    const intConns = state.conexionesCompetencias.filter(cn2 => cn2.idDestino === supTacComp.id && cn2.nivelDestino === 'Superior Táctico');
                     intConns.forEach(cn2 => {
                         const intComp = findComp(cn2.idOrigen);
                         if (!intComp || intComp.nivelNuevo !== 'Intermedio') return;
@@ -3507,10 +3342,10 @@
                             intNode.children.push({ comp: iniComp, level: 'Inicial', children: [] });
                         });
 
-                        supNode.children.push(intNode);
+                        supTacNode.children.push(intNode);
                     });
 
-                    tree.children.push(supNode);
+                    tree.children.push(supTacNode);
                 });
 
                 return tree;
@@ -3742,7 +3577,7 @@
                 // Draw connections (behind nodes)
                 function drawConnections(node) {
                     node.children.forEach(child => {
-                        const colors = levelColors[node.level] || levelColors['Cardinal'];
+                        const colors = levelColors[node.level] || levelColors['Superior Estratégico'];
                         const rgb = hexToRgb(colors.bg);
                         doc.setDrawColor(rgb[0], rgb[1], rgb[2]);
                         doc.setLineWidth(0.6);
@@ -3771,16 +3606,16 @@
                 drawNodes(tree);
             }
 
-            // Get all Cardinal competencies
-            const cardinalComps = state.competencias.filter(c => c.nivelNuevo === 'Cardinal' && c.estado !== 'Eliminada');
+            // Get all Superior Estratégico competencies
+            const supEstComps = state.competencias.filter(c => c.nivelNuevo === 'Superior Estratégico' && c.estado !== 'Eliminada');
 
-            if (cardinalComps.length === 0) {
-                showToast('No hay competencias Cardinal para generar el diagrama', 'error');
+            if (supEstComps.length === 0) {
+                showToast('No hay competencias Superior Estratégico para generar el diagrama', 'error');
                 return;
             }
 
             // Build all branches
-            const branches = cardinalComps.map(c => buildBranch(c));
+            const branches = supEstComps.map(c => buildBranch(c));
             const totalPages = branches.length;
 
             branches.forEach((tree, idx) => {
@@ -3792,12 +3627,12 @@
                 if (tree.children.length === 0) {
                     // No connections — draw solo node centered in tree area
                     const soloX = treeAreaLeft + treeAreaW / 2 - 30;
-                    drawNode(compName(tree.comp), 'Cardinal', soloX, levelY['Cardinal'], 60, 22, 'Cardinal');
+                    drawNode(compName(tree.comp), 'Superior Estratégico', soloX, levelY['Superior Estratégico'], 60, 22, 'Superior Estratégico');
 
                     doc.setTextColor(120, 120, 120);
                     doc.setFontSize(9);
                     doc.setFont('helvetica', 'italic');
-                    doc.text('Sin competencias conectadas en niveles inferiores', treeAreaLeft + treeAreaW / 2, levelY['Superior'] + 10, { align: 'center' });
+                    doc.text('Sin competencias conectadas en niveles inferiores', treeAreaLeft + treeAreaW / 2, levelY['Superior Táctico'] + 10, { align: 'center' });
                 } else {
                     layoutAndDraw(tree);
                 }
@@ -3860,8 +3695,8 @@
             const eliminadas = state.competencias.filter(c => c.estado === 'Eliminada').length;
             const modificadas = state.competencias.filter(c => c.estado === 'Modificada').length;
             const pendientes = state.competencias.filter(c => c.nivelNuevo === 'Pendiente' && c.estado !== 'Eliminada').length;
-            const asignadasCard = state.competencias.filter(c => c.nivelNuevo === 'Cardinal' && c.estado !== 'Eliminada').length;
-            const asignadasSup = state.competencias.filter(c => c.nivelNuevo === 'Superior' && c.estado !== 'Eliminada').length;
+            const asignadasSupEst = state.competencias.filter(c => c.nivelNuevo === 'Superior Estratégico' && c.estado !== 'Eliminada').length;
+            const asignadasSupTac = state.competencias.filter(c => c.nivelNuevo === 'Superior Táctico' && c.estado !== 'Eliminada').length;
             const asignadasInt = state.competencias.filter(c => c.nivelNuevo === 'Intermedio' && c.estado !== 'Eliminada').length;
             const asignadasIni = state.competencias.filter(c => c.nivelNuevo === 'Inicial' && c.estado !== 'Eliminada').length;
             const cargosAsignados = state.cargos.filter(c => c.nivelNuevo !== 'Pendiente').length;
@@ -3878,7 +3713,7 @@
             </div>
             <div class="stat-info">
                 <div class="stat-label">Asignadas a Nivel</div>
-                <div class="stat-value">${asignadasCard + asignadasSup + asignadasInt + asignadasIni}</div>
+                <div class="stat-value">${asignadasSupEst + asignadasSupTac + asignadasInt + asignadasIni}</div>
                 <div class="stat-change" style="color:var(--status-active);">de ${total - eliminadas} activas</div>
             </div>
         </div>
@@ -3926,17 +3761,17 @@
             document.getElementById('progressByLevel').innerHTML = `
         <div style="margin-bottom:20px;">
             <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-                <span style="font-size:13px;font-weight:600;color:var(--level-cardinal);">Cardinal</span>
-                <span style="font-size:13px;font-weight:600;color:var(--gray-500);">${asignadasCard}</span>
+                <span style="font-size:13px;font-weight:600;color:var(--level-cardinal);">Superior Estratégico</span>
+                <span style="font-size:13px;font-weight:600;color:var(--gray-500);">${asignadasSupEst}</span>
             </div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${totalActive ? (asignadasCard / totalActive * 100) : 0}%;background:linear-gradient(90deg,#7C3AED,#8B5CF6);"></div></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${totalActive ? (asignadasSupEst / totalActive * 100) : 0}%;background:linear-gradient(90deg,#7C3AED,#8B5CF6);"></div></div>
         </div>
         <div style="margin-bottom:20px;">
             <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-                <span style="font-size:13px;font-weight:600;color:var(--level-superior);">Superior</span>
-                <span style="font-size:13px;font-weight:600;color:var(--gray-500);">${asignadasSup}</span>
+                <span style="font-size:13px;font-weight:600;color:var(--level-superior);">Superior Táctico</span>
+                <span style="font-size:13px;font-weight:600;color:var(--gray-500);">${asignadasSupTac}</span>
             </div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${totalActive ? (asignadasSup / totalActive * 100) : 0}%;background:linear-gradient(90deg,var(--salfa-blue-dark),var(--salfa-blue));"></div></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${totalActive ? (asignadasSupTac / totalActive * 100) : 0}%;background:linear-gradient(90deg,var(--salfa-blue-dark),var(--salfa-blue));"></div></div>
         </div>
         <div style="margin-bottom:20px;">
             <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
@@ -4011,7 +3846,6 @@
                 return `<tr class="${rowClass}">
             <td style="font-weight:700;color:var(--gray-500);text-align:center;">${c.id}</td>
             <td style="font-weight:600;">${displayName}</td>
-            <td style="font-size:12px;color:var(--gray-500);">${c.categorias}</td>
             <td>${nivelBadge}</td>
             <td>${estadoBadge}</td>
             <td>
@@ -4050,20 +3884,20 @@
         // ─── CARGOS VIEW ────────────────────────────────────────────────────────────
         function renderCargosView() {
             const unassigned = state.cargos.filter(c => c.nivelNuevo === 'Pendiente');
-            const cardinal = state.cargos.filter(c => c.nivelNuevo === 'Cardinal');
-            const superior = state.cargos.filter(c => c.nivelNuevo === 'Superior');
+            const supEstrategico = state.cargos.filter(c => c.nivelNuevo === 'Superior Estratégico');
+            const supTactico = state.cargos.filter(c => c.nivelNuevo === 'Superior Táctico');
             const intermedio = state.cargos.filter(c => c.nivelNuevo === 'Intermedio');
             const inicial = state.cargos.filter(c => c.nivelNuevo === 'Inicial');
 
             document.getElementById('unassignedCargosCount').textContent = unassigned.length;
             document.getElementById('cargosUnassigned').innerHTML = unassigned.map(c => createCargoChip(c, true)).join('') || '<span style="font-size:12px;color:var(--gray-400);padding:8px;">Todos los cargos están asignados</span>';
-            document.getElementById('cargosCardinal').innerHTML = cardinal.map(c => createCargoChip(c, false)).join('') || '<div class="level-empty">Arrastra cargos aquí</div>';
-            document.getElementById('cargosSuperior').innerHTML = superior.map(c => createCargoChip(c, false)).join('') || '<div class="level-empty">Arrastra cargos aquí</div>';
+            document.getElementById('cargosSupEstrategico').innerHTML = supEstrategico.map(c => createCargoChip(c, false)).join('') || '<div class="level-empty">Arrastra cargos aquí</div>';
+            document.getElementById('cargosSupTactico').innerHTML = supTactico.map(c => createCargoChip(c, false)).join('') || '<div class="level-empty">Arrastra cargos aquí</div>';
             document.getElementById('cargosIntermedio').innerHTML = intermedio.map(c => createCargoChip(c, false)).join('') || '<div class="level-empty">Arrastra cargos aquí</div>';
             document.getElementById('cargosInicial').innerHTML = inicial.map(c => createCargoChip(c, false)).join('') || '<div class="level-empty">Arrastra cargos aquí</div>';
 
-            document.getElementById('cargosCardinalCount').textContent = cardinal.length;
-            document.getElementById('cargosSuperiorCount').textContent = superior.length;
+            document.getElementById('cargosSupEstrategicoCount').textContent = supEstrategico.length;
+            document.getElementById('cargosSupTacticoCount').textContent = supTactico.length;
             document.getElementById('cargosIntermedioCount').textContent = intermedio.length;
             document.getElementById('cargosInicialCount').textContent = inicial.length;
 
@@ -4075,8 +3909,8 @@
             let assignBtns = '';
             if (showAssign) {
                 assignBtns = `
-            <button class="chip-remove" onclick="assignCargoToLevel('${cargo.idCargo}','Cardinal')" title="Cardinal" style="background:var(--level-cardinal-bg);color:var(--level-cardinal);font-size:8px;width:20px;height:20px;font-weight:700;">C</button>
-            <button class="chip-remove" onclick="assignCargoToLevel('${cargo.idCargo}','Superior')" title="Superior" style="background:var(--salfa-blue-50);color:var(--salfa-blue);font-size:8px;width:20px;height:20px;font-weight:700;">S</button>
+            <button class="chip-remove" onclick="assignCargoToLevel('${cargo.idCargo}','Superior Estratégico')" title="Superior Estratégico" style="background:var(--level-cardinal-bg);color:var(--level-cardinal);font-size:8px;width:20px;height:20px;font-weight:700;">C</button>
+            <button class="chip-remove" onclick="assignCargoToLevel('${cargo.idCargo}','Superior Táctico')" title="Superior Táctico" style="background:var(--salfa-blue-50);color:var(--salfa-blue);font-size:8px;width:20px;height:20px;font-weight:700;">S</button>
             <button class="chip-remove" onclick="assignCargoToLevel('${cargo.idCargo}','Intermedio')" title="Intermedio" style="background:var(--salfa-red-50);color:var(--salfa-red);font-size:8px;width:20px;height:20px;font-weight:700;">M</button>
             <button class="chip-remove" onclick="assignCargoToLevel('${cargo.idCargo}','Inicial')" title="Inicial" style="background:var(--level-inicial-bg);color:var(--level-inicial);font-size:8px;width:20px;height:20px;font-weight:700;">I</button>
         `;
@@ -4174,17 +4008,17 @@
 
         // ─── NUEVO SISTEMA ──────────────────────────────────────────────────────────
         function renderNuevoSistema() {
-            const levels = ['Cardinal', 'Superior', 'Intermedio', 'Inicial'];
-            const levelClasses = { 'Cardinal': 'cardinal', 'Superior': 'superior', 'Intermedio': 'intermedio', 'Inicial': 'inicial' };
+            const levels = ['Superior Estratégico', 'Superior Táctico', 'Intermedio', 'Inicial'];
+            const levelClasses = { 'Superior Estratégico': 'cardinal', 'Superior Táctico': 'superior', 'Intermedio': 'intermedio', 'Inicial': 'inicial' };
             const levelDescs = {
-                'Cardinal': 'Alta dirección y estrategia',
-                'Superior': 'Estrategia, dirección y negocio',
-                'Intermedio': 'Coordinación, procesos y táctica',
-                'Inicial': 'Autogestión, operación y servicio'
+                'Superior Estratégico': 'Gerencias Corporativas y de Sucursales',
+                'Superior Táctico': 'Jefaturas Corporativas y de Sucursal',
+                'Intermedio': 'Supervisores, Analistas, Administrativos, Ventas y Producción',
+                'Inicial': 'Auxiliares'
             };
             const levelStyles = {
-                'Cardinal': 'background: linear-gradient(135deg, #7C3AED, #8B5CF6);',
-                'Superior': '',
+                'Superior Estratégico': 'background: linear-gradient(135deg, #7C3AED, #8B5CF6);',
+                'Superior Táctico': '',
                 'Intermedio': '',
                 'Inicial': ''
             };
@@ -4300,7 +4134,7 @@
                 }
 
                 // Determine direction: lower level -> higher level
-                const levelOrder = { 'Inicial': 1, 'Intermedio': 2, 'Superior': 3, 'Cardinal': 4 };
+                const levelOrder = { 'Inicial': 1, 'Intermedio': 2, 'Superior Táctico': 3, 'Superior Estratégico': 4 };
 
                 if (Math.abs(levelOrder[sourceComp.nivelNuevo] - levelOrder[destComp.nivelNuevo]) !== 1) {
                     showToast('Solo puedes conectar competencias de niveles jerárquicos adyacentes.', 'error');
@@ -4407,8 +4241,8 @@
             svg.style.height = wrapper.offsetHeight + 'px';
 
             const levelColorClass = {
-                'Cardinal': 'cardinal-line',
-                'Superior': 'superior-line',
+                'Superior Estratégico': 'cardinal-line',
+                'Superior Táctico': 'superior-line',
                 'Intermedio': 'intermedio-line',
                 'Inicial': 'inicial-line'
             };
@@ -4597,15 +4431,15 @@
             dirLight.position.set(30, 50, 30);
             scene3D.add(dirLight);
 
-            const levels = ['Inicial', 'Intermedio', 'Superior', 'Cardinal'];
+            const levels = ['Inicial', 'Intermedio', 'Superior Táctico', 'Superior Estratégico'];
             const levelColors = {
-                'Cardinal': 0x8B5CF6,
-                'Superior': 0x1B3A5C,
+                'Superior Estratégico': 0x8B5CF6,
+                'Superior Táctico': 0x1B3A5C,
                 'Intermedio': 0xC72028,
                 'Inicial': 0x475569
             };
             // Ampliación del espaciado vertical
-            const levelY = { 'Inicial': 0, 'Intermedio': 30, 'Superior': 60, 'Cardinal': 90 };
+            const levelY = { 'Inicial': 0, 'Intermedio': 30, 'Superior Táctico': 60, 'Superior Estratégico': 90 };
 
             nodeMeshes3D = [];
 
@@ -4704,7 +4538,7 @@
                     compMap[c.id] = { 
                         ...c, 
                         children: [], parents: [], 
-                        cardinals: new Set()
+                        supEstrategicos: new Set()
                     };
                 }
             });
@@ -4723,16 +4557,16 @@
                 }
             });
 
-            // DFS para propagar linaje (cardinales) hacia abajo
-            const cardinalIds = Object.keys(compMap).filter(id => compMap[id].nivelNuevo === 'Cardinal');
-            cardinalIds.forEach(cId => {
-                compMap[cId].cardinals.add(cId);
+            // DFS para propagar linaje (sup. estratégicos) hacia abajo
+            const supEstIds = Object.keys(compMap).filter(id => compMap[id].nivelNuevo === 'Superior Estratégico');
+            supEstIds.forEach(cId => {
+                compMap[cId].supEstrategicos.add(cId);
                 const stack = [cId];
                 while(stack.length > 0) {
                     const curr = stack.pop();
                     compMap[curr].children.forEach(childId => {
-                        if (compMap[childId] && !compMap[childId].cardinals.has(cId)) {
-                            compMap[childId].cardinals.add(cId);
+                        if (compMap[childId] && !compMap[childId].supEstrategicos.has(cId)) {
+                            compMap[childId].supEstrategicos.add(cId);
                             stack.push(childId);
                         }
                     });
@@ -4766,9 +4600,9 @@
                             
                             // Verificar intersección de linajes
                             let shareLineage = false;
-                            if (c1.cardinals.size > 0 && c2.cardinals.size > 0) {
-                                for (let cardId of c1.cardinals) {
-                                    if (c2.cardinals.has(cardId)) {
+                            if (c1.supEstrategicos.size > 0 && c2.supEstrategicos.size > 0) {
+                                for (let cardId of c1.supEstrategicos) {
+                                    if (c2.supEstrategicos.has(cardId)) {
                                         shareLineage = true;
                                         break;
                                     }
@@ -5060,7 +4894,7 @@
             const tbody = document.getElementById('transTableBody');
             const comps = state.competenciasTransversales || [];
             if (comps.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--gray-400);">No hay competencias transversales definidas para el nivel Cardinal.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--gray-400);">No hay competencias transversales definidas para el Nivel Cardinal.</td></tr>';
                 document.getElementById('transCount').textContent = 'Mostrando 0 competencias transversales';
                 return;
             }
@@ -5136,7 +4970,7 @@
             renderTransversalesTable();
             if (state.currentAsignacionCargoId) {
                 const cargo = state.cargos.find(c => c.idCargo === state.currentAsignacionCargoId);
-                if (cargo && cargo.nivelNuevo === 'Cardinal') {
+                if (cargo && cargo.nivelNuevo === 'Superior Estratégico') {
                     renderCargoCompetencyPanel(cargo.idCargo);
                 }
             }
@@ -5149,7 +4983,7 @@
                 renderTransversalesTable();
                 if (state.currentAsignacionCargoId) {
                     const cargo = state.cargos.find(c => c.idCargo === state.currentAsignacionCargoId);
-                    if (cargo && cargo.nivelNuevo === 'Cardinal') {
+                    if (cargo && cargo.nivelNuevo === 'Superior Estratégico') {
                         renderCargoCompetencyPanel(cargo.idCargo);
                     }
                 }
@@ -5206,10 +5040,10 @@
                    </ul>`
                         : `<div style="font-size:12px;color:var(--gray-400);margin-top:10px;font-style:italic;">Sin competencias específicas asignadas.</div>`;
 
-                    let transHtml = transComps.length > 0
+                    let transHtml = (transComps.length > 0)
                         ? `<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--gray-200);font-size:12px;">
                     <div style="font-weight:600;color:var(--gray-600);margin-bottom:6px;">Competencias Transversales (${transComps.length})</div>
-                    <div style="color:var(--gray-500);font-style:italic;">Se aplican automáticamente.</div>
+                    <div style="color:var(--gray-500);font-style:italic;">Se aplican automáticamente a todos los cargos.</div>
                    </div>`
                         : '';
 
@@ -5281,7 +5115,8 @@
             document.getElementById('asignacionTitle').textContent = cargo.nombre;
             const badge = document.getElementById('asignacionBadge');
             badge.style.display = 'inline-flex';
-            badge.className = `badge badge-${cargo.nivelNuevo.toLowerCase()}`;
+            const _nivelCssMap = {'Superior Estratégico':'cardinal','Superior Táctico':'superior','Intermedio':'intermedio','Inicial':'inicial','Pendiente':'pending','Eliminada':'eliminated'};
+            badge.className = `badge badge-${_nivelCssMap[cargo.nivelNuevo] || cargo.nivelNuevo.toLowerCase()}`;
             badge.textContent = cargo.nivelNuevo;
 
             const panel = document.getElementById('asignacionCompPanel');
@@ -5292,7 +5127,7 @@
                 transHtml = `
             <div style="margin-top:24px;padding-top:20px;border-top:2px solid var(--gray-200);">
                 <div style="margin-bottom:16px;font-size:13.5px;color:var(--gray-600);background:var(--gray-100);padding:14px;border-radius:var(--radius-md);border:1px solid var(--gray-200);">
-                    <strong>Competencias Transversales (automáticas):</strong> Las siguientes competencias se aplican automáticamente a todos los cargos de la empresa.
+                    <strong>Competencias Transversales — Nivel Cardinal (automáticas):</strong> Las siguientes competencias del nivel Cardinal se aplican automáticamente a todos los cargos de la organización.
                 </div>
                 <div style="display:flex;flex-direction:column;gap:10px;">
                     ${transComps.map(t => `
@@ -5309,21 +5144,21 @@
         `;
             }
 
-            // Nivel Cardinal: competencias específicas
-            if (cargo.nivelNuevo === 'Cardinal') {
-                const cardinalComps = state.competencias.filter(c => c.nivelNuevo === 'Cardinal' && c.estado !== 'Eliminada');
+            // Nivel Superior Estratégico: competencias específicas
+            if (cargo.nivelNuevo === 'Superior Estratégico') {
+                const supEstComps = state.competencias.filter(c => c.nivelNuevo === 'Superior Estratégico' && c.estado !== 'Eliminada');
                 const assignedIds = state.asignacionCompCargos
                     .filter(a => a.idCargo === cargoId)
                     .map(a => a.idComp);
 
                 let specificHtml = '';
-                if (cardinalComps.length > 0) {
+                if (supEstComps.length > 0) {
                     specificHtml = `
                 <div style="margin-bottom:16px;font-size:13px;color:var(--gray-500);">
-                    Competencias específicas del nivel <strong>Cardinal</strong>. Marca las que correspondan a este cargo.
+                    Competencias específicas del nivel <strong>Superior Estratégico</strong>. Marca las que correspondan a este cargo.
                 </div>
                 <div class="checkbox-grid">
-                    ${cardinalComps.map(c => {
+                    ${supEstComps.map(c => {
                         const checked = assignedIds.includes(c.id);
                         return `<div class="checkbox-item ${checked ? 'checked' : ''}" onclick="toggleCompAssignment('${cargoId}','${c.id}', this)">
                             <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation();toggleCompAssignment('${cargoId}','${c.id}', this.parentElement)">
@@ -5335,17 +5170,17 @@
                 </div>
                 <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--gray-200);">
                     <div style="font-size:12px;font-weight:600;color:var(--gray-500);margin-bottom:8px;">
-                        Competencias específicas asignadas: ${assignedIds.length} de ${cardinalComps.length}
+                        Competencias específicas asignadas: ${assignedIds.length} de ${supEstComps.length}
                     </div>
                     <div class="progress-bar">
-                        <div class="progress-fill" style="width:${cardinalComps.length ? (assignedIds.length / cardinalComps.length * 100) : 0}%"></div>
+                        <div class="progress-fill" style="width:${supEstComps.length ? (assignedIds.length / supEstComps.length * 100) : 0}%"></div>
                     </div>
                 </div>
             `;
                 } else {
                     specificHtml = `
                 <div style="text-align:center;padding:20px;color:var(--gray-400);font-size:13px;border:1px dashed var(--gray-200);border-radius:var(--radius-md);margin-bottom:16px;">
-                    No hay competencias específicas asignadas al nivel Cardinal aún. Agrega competencias desde la vista de "Competencias Actuales" o "Nuevo Sistema".
+                    No hay competencias específicas asignadas al nivel Superior Estratégico aún. Agrega competencias desde la vista de "Competencias Actuales" o "Nuevo Sistema".
                 </div>
             `;
                 }
@@ -5668,8 +5503,8 @@
 
         function getNivelBadgeHtml(nivel) {
             const map = {
-                'Cardinal': '<span class="badge badge-cardinal">Cardinal</span>',
-                'Superior': '<span class="badge badge-superior">Superior</span>',
+                'Superior Estratégico': '<span class="badge badge-cardinal">Superior Estratégico</span>',
+                'Superior Táctico': '<span class="badge badge-superior">Superior Táctico</span>',
                 'Intermedio': '<span class="badge badge-intermedio">Intermedio</span>',
                 'Inicial': '<span class="badge badge-inicial">Inicial</span>',
                 'Pendiente': '<span class="badge badge-pending">Pendiente</span>',
@@ -5699,338 +5534,9 @@
 
         // ─── PROPUESTA TAXONÓMICA Y ELIMINACIONES ────────────────────────────────────
         function updateProposalButtonsVisibility() {
-            const isVisibleProp = state.excelLoaded &&
-                ((state.propuestaTax && state.propuestaTax.length > 0) ||
-                    (state.eliminadasRef && state.eliminadasRef.length > 0));
-
             const isVisibleDiag = state.excelLoaded && state.fallasModelo && state.fallasModelo.length > 0;
-
-            const btnDashboard = document.getElementById('btn-propuesta-dashboard');
-            if (btnDashboard) btnDashboard.style.display = isVisibleProp ? 'inline-flex' : 'none';
-
-            const btnComp = document.getElementById('btn-propuesta-competencias');
-            if (btnComp) btnComp.style.display = isVisibleProp ? 'inline-flex' : 'none';
-
             const btnNuevo = document.getElementById('btn-propuesta-nuevo-sistema');
             if (btnNuevo) btnNuevo.style.display = isVisibleDiag ? 'inline-flex' : 'none';
-        }
-
-        function openProposalModal() {
-            if (!state.excelLoaded) {
-                showToast('Primero carga un archivo Excel', 'error');
-                return;
-            }
-            switchProposalTab('clasificacion');
-            renderProposalTables();
-            openModal('modalProposal');
-        }
-
-        function openFallasModal() {
-            const container = document.getElementById('fallasContainer');
-            container.innerHTML = '';
-
-            if (!state.fallasModelo || state.fallasModelo.length === 0) {
-                container.innerHTML = `
-                    <div style="text-align:center; padding: 40px; color: var(--gray-500);">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:16px; opacity:0.5;">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                        </svg>
-                        <p style="font-size: 16px; font-weight: 500; color: var(--gray-700);">Estructura Saludable</p>
-                        <p>No se encontraron incongruencias ni huérfanas en el reporte.</p>
-                    </div>`;
-                openModal('modalFallas');
-                return;
-            }
-
-            // Agrupar fallas por Nivel
-            const grouped = {};
-            state.fallasModelo.forEach(falla => {
-                if (!grouped[falla.nivel]) grouped[falla.nivel] = [];
-                grouped[falla.nivel].push(falla);
-            });
-
-            const levelOrder = ['Cardinal', 'Superior', 'Intermedio', 'Inicial', 'Inicial / Intermedio'];
-
-            levelOrder.forEach(nivel => {
-                if (grouped[nivel]) {
-                    const block = document.createElement('div');
-                    block.className = 'falla-group';
-                    block.style.background = 'white';
-                    block.style.borderRadius = 'var(--radius-lg)';
-                    block.style.padding = '20px';
-                    block.style.boxShadow = 'var(--shadow-sm)';
-                    block.style.border = '1px solid var(--gray-200)';
-                    
-                    let html = `<h3 style="margin: 0 0 16px 0; font-size: 16px; color: var(--salfa-blue); display: flex; align-items: center; gap: 8px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                        Nivel ${nivel}
-                    </h3>`;
-
-                    grouped[nivel].forEach(falla => {
-                        const comps = falla.competenciasAfectadas.split(',').map(c => c.trim()).filter(c => c);
-                        let chipsHtml = comps.map(c => `<span style="display:inline-block; background: var(--salfa-red-50); color: var(--salfa-red-dark); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--salfa-red-100);">${c}</span>`).join(' ');
-
-                        html += `
-                            <div style="margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--gray-100);">
-                                <div style="font-weight: 700; color: #B45309; font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-                                    <span style="display:inline-block; width: 6px; height: 6px; background: #F59E0B; border-radius: 50%;"></span>
-                                    ${falla.tipoFallo}
-                                </div>
-                                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
-                                    ${chipsHtml}
-                                </div>
-                                <div style="font-size: 14px; color: var(--gray-600); line-height: 1.5; background: #F9FAFB; padding: 12px; border-radius: var(--radius-md); border-left: 3px solid #FCD34D;">
-                                    <strong>Recomendación:</strong> ${falla.diagnostico}
-                                </div>
-                            </div>
-                        `;
-                    });
-
-                    block.innerHTML = html;
-                    container.appendChild(block);
-                }
-            });
-
-            openModal('modalFallas');
-        }
-
-        function switchProposalTab(tabName) {
-            document.querySelectorAll('.proposal-tab-content').forEach(el => {
-                el.style.display = 'none';
-                el.classList.remove('active');
-            });
-
-            document.getElementById('tab-prop-clasificacion').classList.remove('active');
-            document.getElementById('tab-prop-eliminacion').classList.remove('active');
-            document.getElementById('tab-prop-no-incluidas').classList.remove('active');
-
-            const selectedContent = document.getElementById(`content-prop-${tabName}`);
-            if (selectedContent) {
-                selectedContent.style.display = 'flex';
-                selectedContent.classList.add('active');
-            }
-
-            const selectedTab = document.getElementById(`tab-prop-${tabName}`);
-            if (selectedTab) {
-                selectedTab.classList.add('active');
-            }
-        }
-
-        function renderProposalTables() {
-            const clasificacionBody = document.getElementById('table-prop-clasificacion-body');
-            const eliminacionBody = document.getElementById('table-prop-eliminacion-body');
-            const noIncluidasBody = document.getElementById('table-prop-no-incluidas-body');
-
-            let diffCount = 0;
-
-            // 1. Clasificacion
-            let clasificadosHtml = '';
-            let clasificadosCount = 0;
-
-            state.propuestaTax.forEach(p => {
-                if (!p.id || p.id === 'ID Competencia') return; // Skip headers or empty templates
-                clasificadosCount++;
-                const c = state.competencias.find(comp => comp.id === p.id);
-
-                let originalName = p.nombre;
-                let nameHtml = p.nombre;
-                let nivelActualBadge = '<span class="badge badge-pending">No encontrada</span>';
-                let coincidenciaBadge = '';
-
-                if (c) {
-                    nivelActualBadge = getNivelBadgeHtml(c.nivelNuevo);
-
-                    // Name mismatch detection
-                    if (c.nombre && c.nombre !== p.nombre) {
-                        nameHtml = `<span style="text-decoration:line-through;opacity:0.5;">${c.nombre}</span><br>` +
-                            `<span style="color:var(--status-modified);font-weight:700;">${p.nombre}</span> <span style="font-size:10px;background:var(--status-modified-bg);color:#5B21B6;padding:2px 4px;border-radius:4px;">Renombrar</span>`;
-                    }
-
-                    const matchesNivel = c.nivelNuevo === p.nivel;
-                    const matchesName = !c.nombreNuevo ? (c.nombre === p.nombre) : (c.nombreNuevo === p.nombre);
-                    const matchesEstado = c.estado !== 'Eliminada';
-
-                    if (matchesNivel && matchesName && matchesEstado) {
-                        coincidenciaBadge = '<span class="badge badge-active" style="width:100px;justify-content:center;">Coincide</span>';
-                    } else {
-                        coincidenciaBadge = '<span class="badge badge-modified" style="width:100px;justify-content:center;">Por actualizar</span>';
-                        diffCount++;
-                    }
-                } else {
-                    coincidenciaBadge = '<span class="badge badge-pending" style="width:100px;justify-content:center;">Crear</span>';
-                    diffCount++;
-                }
-
-                clasificadosHtml += `
-            <tr>
-                <td style="font-weight:700;color:var(--gray-500);text-align:center;">${p.id}</td>
-                <td style="font-weight:600;font-size:12.5px;">${nameHtml}</td>
-                <td>${nivelActualBadge}</td>
-                <td>${getNivelBadgeHtml(p.nivel)}</td>
-                <td style="text-align:center;">${coincidenciaBadge}</td>
-            </tr>
-        `;
-            });
-
-            clasificacionBody.innerHTML = clasificadosHtml || '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--gray-400);">No hay datos de propuesta taxonómica en el Excel</td></tr>';
-            document.getElementById('count-prop-clasificacion').textContent = clasificadosCount;
-
-            // 2. Eliminacion
-            let eliminadasHtml = '';
-            let eliminadasCount = 0;
-
-            state.eliminadasRef.forEach(e => {
-                if (!e.id || e.id === 'ID Competencia') return; // Skip headers or empty templates
-                eliminadasCount++;
-                const c = state.competencias.find(comp => comp.id === e.id);
-
-                let currentNivelBadge = '<span class="badge badge-pending">No encontrada</span>';
-                let coincidenciaBadge = '';
-                let nameText = e.nombre;
-
-                if (c) {
-                    currentNivelBadge = getNivelBadgeHtml(c.nivelNuevo);
-                    nameText = c.nombreNuevo || c.nombre;
-
-                    if (c.estado === 'Eliminada') {
-                        coincidenciaBadge = '<span class="badge badge-active" style="width:100px;justify-content:center;">Coincide</span>';
-                    } else {
-                        coincidenciaBadge = '<span class="badge badge-eliminated" style="width:100px;justify-content:center;">Por eliminar</span>';
-                        diffCount++;
-                    }
-                } else {
-                    coincidenciaBadge = '<span class="badge badge-pending" style="width:100px;justify-content:center;">No en sist.</span>';
-                }
-
-                eliminadasHtml += `
-            <tr>
-                <td style="font-weight:700;color:var(--gray-500);text-align:center;">${e.id}</td>
-                <td style="font-weight:600;font-size:12.5px;">${nameText}</td>
-                <td>${currentNivelBadge}</td>
-                <td style="font-size:11.5px;color:var(--gray-600);">${e.razon}</td>
-                <td style="text-align:center;">${coincidenciaBadge}</td>
-            </tr>
-        `;
-            });
-
-            eliminacionBody.innerHTML = eliminadasHtml || '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--gray-400);">No hay datos de eliminación sugeridos en el Excel</td></tr>';
-            document.getElementById('count-prop-eliminacion').textContent = eliminadasCount;
-
-            // 3. No incluidas
-            let noIncluidasHtml = '';
-            let noIncluidasCount = 0;
-
-            const propIds = state.propuestaTax.map(p => p.id).filter(Boolean);
-            const elimIds = state.eliminadasRef.map(e => e.id).filter(Boolean);
-
-            state.competencias.forEach(c => {
-                if (propIds.includes(c.id) || elimIds.includes(c.id)) return;
-                noIncluidasCount++;
-
-                noIncluidasHtml += `
-            <tr>
-                <td style="font-weight:700;color:var(--gray-500);text-align:center;">${c.id}</td>
-                <td style="font-weight:600;font-size:12.5px;">${c.nombreNuevo || c.nombre}</td>
-                <td>${getNivelBadgeHtml(c.nivelNuevo)}</td>
-                <td>${getBadgeHtml(c.estado)}</td>
-                <td><span style="color:var(--gray-500);font-size:11.5px;font-style:italic;">Se mantiene sin cambios</span></td>
-            </tr>
-        `;
-            });
-
-            noIncluidasBody.innerHTML = noIncluidasHtml || '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--gray-400);">Todas las competencias están incluidas en la propuesta</td></tr>';
-            document.getElementById('count-prop-no-incluidas').textContent = noIncluidasCount;
-
-            // Summary
-            document.getElementById('proposal-summary-text').innerHTML = `Se detectaron <strong>${diffCount}</strong> discrepancias con respecto a la propuesta del Excel.`;
-
-            // Disable Accept button if zero differences
-            const btnAceptar = document.getElementById('btn-aceptar-propuesta');
-            if (btnAceptar) {
-                if (diffCount === 0) {
-                    btnAceptar.disabled = true;
-                    btnAceptar.style.opacity = '0.5';
-                    btnAceptar.style.cursor = 'not-allowed';
-                    btnAceptar.title = 'El sistema ya coincide con la propuesta';
-                } else {
-                    btnAceptar.disabled = false;
-                    btnAceptar.style.opacity = '1';
-                    btnAceptar.style.cursor = 'pointer';
-                    btnAceptar.title = '';
-                }
-            }
-        }
-
-        function acceptProposal() {
-            if (!state.excelLoaded) {
-                showToast('Primero carga un archivo Excel', 'error');
-                return;
-            }
-
-            if (!confirm('¿Estás seguro de que deseas aplicar la propuesta? Esto modificará los niveles y estados de las competencias de acuerdo con el Excel.')) {
-                return;
-            }
-
-            let appliedClasificados = 0;
-            let appliedEliminados = 0;
-
-            // 1. Apply Clasificacion
-            state.propuestaTax.forEach(p => {
-                if (!p.id || p.id === 'ID Competencia') return;
-                const c = state.competencias.find(comp => comp.id === p.id);
-                if (c) {
-                    const diffNivel = c.nivelNuevo !== p.nivel;
-                    const diffNombre = c.nombre !== p.nombre;
-                    const diffEstado = c.estado === 'Eliminada';
-
-                    if (diffNivel || diffNombre || diffEstado) {
-                        c.nivelNuevo = p.nivel;
-                        if (diffNombre) {
-                            c.nombreNuevo = p.nombre;
-                            c.estado = 'Modificada';
-                            c.justificacion = 'Nombre actualizado según propuesta taxonómica.';
-                        } else if (c.estado === 'Eliminada' || c.estado === 'Pendiente') {
-                            c.estado = 'Activa';
-                            c.justificacion = '';
-                        }
-                        appliedClasificados++;
-                    }
-                } else {
-                    // If it doesn't exist, create it
-                    state.competencias.push({
-                        id: p.id,
-                        nombre: p.nombre,
-                        categorias: '',
-                        nivelNuevo: p.nivel,
-                        estado: 'Activa',
-                        justificacion: 'Competencia creada según propuesta taxonómica.',
-                        nombreNuevo: ''
-                    });
-                    appliedClasificados++;
-                }
-            });
-
-            // 2. Apply Eliminaciones
-            state.eliminadasRef.forEach(e => {
-                if (!e.id || e.id === 'ID Competencia') return;
-                const c = state.competencias.find(comp => comp.id === e.id);
-                if (c) {
-                    if (c.estado !== 'Eliminada' || c.nivelNuevo !== 'Eliminada') {
-                        c.estado = 'Eliminada';
-                        c.nivelNuevo = 'Eliminada';
-                        c.justificacion = e.razon || 'Eliminada según propuesta de eliminación.';
-
-                        // Remove cargo assignments
-                        state.asignacionCompCargos = state.asignacionCompCargos.filter(a => a.idComp !== c.id);
-                        appliedEliminados++;
-                    }
-                }
-            });
-
-            closeModal('modalProposal');
-            showToast(`Propuesta aplicada con éxito (${appliedClasificados} clasificaciones y ${appliedEliminados} eliminaciones actualizadas). Recuerda Guardar el Excel para persistir los cambios.`, 'success');
-            renderAll();
         }
 
         // Close modals with ESC
