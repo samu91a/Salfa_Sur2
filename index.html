@@ -4569,50 +4569,48 @@
                 const forces = {};
                 Object.keys(compMap).forEach(id => forces[id] = { x: 0, z: 0 });
 
-                // 1. Repulsión Global (Todos contra todos, ignorando Y)
-                const allComps = Object.values(compMap);
-                for (let i = 0; i < allComps.length; i++) {
-                    for (let j = i + 1; j < allComps.length; j++) {
-                        const c1 = allComps[i];
-                        const c2 = allComps[j];
-                        
-                        // Repulsión solo en el plano X-Z (cilindros)
-                        let dx = c1._x - c2._x;
-                        let dz = c1._z - c2._z;
-                        let distSq = dx*dx + dz*dz;
-                        if(distSq === 0) { dx = Math.random()-0.5; dz = Math.random()-0.5; distSq = dx*dx+dz*dz; }
-                        
-                        const isConnected = c1.parents.includes(c2.id) || c1.children.includes(c2.id);
-                        
-                        // Verificar intersección de linajes
-                        let shareLineage = false;
-                        if (c1.supEstrategicos.size > 0 && c2.supEstrategicos.size > 0) {
-                            for (let cardId of c1.supEstrategicos) {
-                                if (c2.supEstrategicos.has(cardId)) {
-                                    shareLineage = true;
-                                    break;
+                // 1. Repulsión Global por Nivel
+                levels.forEach(lvl => {
+                    let compsInLevel = Object.values(compMap).filter(c => c.nivelNuevo === lvl);
+                    for (let i = 0; i < compsInLevel.length; i++) {
+                        for (let j = i + 1; j < compsInLevel.length; j++) {
+                            const c1 = compsInLevel[i];
+                            const c2 = compsInLevel[j];
+                            let dx = c1._x - c2._x;
+                            let dz = c1._z - c2._z;
+                            let distSq = dx*dx + dz*dz;
+                            if(distSq === 0) { dx = Math.random()-0.5; dz = Math.random()-0.5; distSq = dx*dx+dz*dz; }
+                            
+                            const isConnected = c1.parents.includes(c2.id) || c1.children.includes(c2.id);
+                            
+                            // Verificar intersección de linajes
+                            let shareLineage = false;
+                            if (c1.supEstrategicos.size > 0 && c2.supEstrategicos.size > 0) {
+                                for (let cardId of c1.supEstrategicos) {
+                                    if (c2.supEstrategicos.has(cardId)) {
+                                        shareLineage = true;
+                                        break;
+                                    }
                                 }
+                            } else {
+                                shareLineage = true; // Si no hay linaje aplicable
                             }
-                        } else if (c1.supEstrategicos.size === 0 && c2.supEstrategicos.size === 0) {
-                             shareLineage = true; // Si ambos están aislados
-                        } else {
-                             shareLineage = false; // Uno aislado y otro en familia
-                        }
 
-                        // Factor multiplicador: x30 de repulsión si no comparten familia (fuerza la separación de cilindros)
-                        let repulsionMultiplier = shareLineage ? 1 : 30;
-                        const currentRepulsion = isConnected ? (repulsion * 0.1) : (repulsion * repulsionMultiplier);
-                        
-                        const force = currentRepulsion / distSq;
-                        const fx = (dx / Math.sqrt(distSq)) * force;
-                        const fz = (dz / Math.sqrt(distSq)) * force;
-                        
-                        forces[c1.id].x += fx;
-                        forces[c1.id].z += fz;
-                        forces[c2.id].x -= fx;
-                        forces[c2.id].z -= fz;
+                            // Factor multiplicador: x15 de repulsión si no comparten familia (crea cilindros separados)
+                            let repulsionMultiplier = shareLineage ? 1 : 15;
+                            const currentRepulsion = isConnected ? (repulsion * 0.3) : (repulsion * repulsionMultiplier);
+                            
+                            const force = currentRepulsion / distSq;
+                            const fx = (dx / Math.sqrt(distSq)) * force;
+                            const fz = (dz / Math.sqrt(distSq)) * force;
+                            
+                            forces[c1.id].x += fx;
+                            forces[c1.id].z += fz;
+                            forces[c2.id].x -= fx;
+                            forces[c2.id].z -= fz;
+                        }
                     }
-                }
+                });
 
                 // 2. Atracción de Resortes (Conexiones)
                 state.conexionesCompetencias.forEach(cn => {
