@@ -4,7 +4,7 @@
 
 ## 1. Descripción General del Proyecto
 
-Este proyecto consiste en la **creación de una herramienta interactiva (HTML)** para gestionar la reestructuración completa del sistema de competencias específicas de **Salfa Sur**. La empresa necesita migrar desde un modelo de competencias desestructurado (extraído directamente de los perfiles de cargo) hacia un nuevo sistema estandarizado con **4 niveles jerárquicos**: Cardinal, Superior, Intermedio e Inicial.
+Este proyecto consiste en la **creación de una herramienta interactiva (HTML)** para gestionar la reestructuración completa del sistema de competencias específicas de **Salfa Sur**. La empresa necesita migrar desde un modelo de competencias desestructurado (extraído directamente de los perfiles de cargo) hacia un nuevo sistema estandarizado con **4 niveles jerárquicos**: Superior Estratégico, Superior Táctico, Intermedio e Inicial. Adicionalmente, existe un concepto transversal de **Nivel Cardinal** que agrupa las competencias cardinales aplicadas a todos los cargos.
 
 La herramienta trabaja con **datos locales almacenados en un archivo Excel** ubicado en la misma carpeta (`datos_competencias.xlsx`). Cualquier modificación realizada en la herramienta HTML se puede escribir de vuelta al Excel y viceversa: el Excel es la fuente de verdad del sistema.
 
@@ -23,12 +23,12 @@ La herramienta trabaja con **datos locales almacenados en un archivo Excel** ubi
 ### 2.2. Estado Objetivo
 
 - Consolidar las competencias en un sistema limpio y estandarizado de **4 niveles jerárquicos**:
-  - **Cardinal**: Alta dirección y estrategia (Gerentes y Subgerentes). Tienen competencias específicas propias del nivel Cardinal, además de la asignación automática de competencias transversales.
-  - **Superior**: Estrategia, dirección y negocio (Jefes).
+  - **Superior Estratégico** (antes Cardinal): Alta dirección y estrategia (Gerentes y Subgerentes). Tienen competencias específicas propias del nivel Superior Estratégico, además de la asignación automática de competencias transversales del **Nivel Cardinal**.
+  - **Superior Táctico** (antes Superior): Estrategia, dirección y negocio (Jefes).
   - **Intermedio**: Coordinación, procesos y táctica (Coordinadores, Supervisores, Facilitadores, Encargados).
   - **Inicial**: Autogestión, operación y servicio (Vendedores, Asistentes, Auxiliares, Productivos).
 - Eliminar redundancias entre competencias generales.
-- Definir un pool de **competencias transversales** exclusivas para el nivel Cardinal.
+- Definir un pool de **competencias transversales** del **Nivel Cardinal** que se aplican automáticamente a todos los cargos.
 - Asignar automáticamente cada cargo a un nivel jerárquico según su categoría.
 - Permitir la asignación manual de competencias específicas a cargos de otros niveles, restringiendo las opciones únicamente al nivel correspondiente.
 
@@ -44,13 +44,13 @@ La herramienta trabaja con **datos locales almacenados en un archivo Excel** ubi
   - Su **nombre completo** o su nombre modificado.
   - Los **cargos asociados** en el sistema antiguo.
 - Filtro de rango numérico **dinámico** que calcula automáticamente el mínimo y máximo ID detectados en el archivo Excel.
-- Botón **"Nueva Competencia"** que permite agregar competencias que no existen en el sistema actual. El formulario solicita el nombre, el nivel jerárquico de destino (Cardinal, Superior, Intermedio, Inicial o Pendiente) y el estado (Activa o Pendiente). El ID se genera automáticamente.
+- Botón **"Nueva Competencia"** que permite agregar competencias que no existen en el sistema actual. El formulario solicita el nombre, el nivel jerárquico de destino (Superior Estratégico, Superior Táctico, Intermedio, Inicial o Pendiente) y el estado (Activa o Pendiente). El ID se genera automáticamente.
 
 ### 3.2. Gestión de Cargos por Nivel (Autoclasificación)
 
 - Al cargar el archivo Excel, si un cargo tiene su campo de nivel nuevo vacío o en "Pendiente", la herramienta lo **autoclasifica de forma inmediata** según las equivalencias parametrizadas en la hoja `Mapeo_Categorias_Niveles` del Excel.
-- En la interfaz se presenta una distribución de 4 columnas (Cardinal, Superior, Intermedio, Inicial) con soporte para **Drag-and-Drop** y botones de asignación rápida para reclasificar cualquier cargo en tiempo real.
-- Botón **"Nuevo Cargo"** que permite agregar cargos que no existen en el Excel. El formulario solicita el nombre completo del cargo, la categoría antigua (opcional) y el nivel de asignación (Pendiente, Cardinal, Superior, Intermedio o Inicial). El ID se genera automáticamente. Los cargos nuevos sin nivel asignado quedan en la zona de "Cargos Sin Asignar".
+- En la interfaz se presenta una distribución de 4 columnas (Superior Estratégico, Superior Táctico, Intermedio, Inicial) con soporte para **Drag-and-Drop** y botones de asignación rápida para reclasificar cualquier cargo en tiempo real.
+- Botón **"Nuevo Cargo"** que permite agregar cargos que no existen en el Excel. El formulario solicita el nombre completo del cargo, la categoría antigua (opcional) y el nivel de asignación (Pendiente, Superior Estratégico, Superior Táctico, Intermedio o Inicial). El ID se genera automáticamente. Los cargos nuevos sin nivel asignado quedan en la zona de "Cargos Sin Asignar".
 
 ### 3.3. Gestión de Competencias Transversales (Nivel Cardinal)
 
@@ -60,10 +60,10 @@ La herramienta trabaja con **datos locales almacenados en un archivo Excel** ubi
 
 ### 3.4. Asignación de Competencias a Cargos
 
-- **Cargos de Nivel Cardinal**:
-  - Se muestran las **competencias específicas del nivel Cardinal** con checkboxes de selección manual, al igual que los demás niveles.
-  - Adicionalmente, se muestra un panel informativo con las **competencias transversales** que se aplican automáticamente a todos los cargos de este nivel.
-- **Cargos de otros niveles (Superior, Intermedio, Inicial)**:
+- **Cargos de Nivel Superior Estratégico**:
+  - Se muestran las **competencias específicas del nivel Superior Estratégico** con checkboxes de selección manual, al igual que los demás niveles.
+  - Adicionalmente, se muestra un panel informativo con las **competencias transversales del Nivel Cardinal** que se aplican automáticamente a todos los cargos.
+- **Cargos de otros niveles (Superior Táctico, Intermedio, Inicial)**:
   - Se listan con checkboxes las competencias generales del pool que correspondan a su mismo nivel jerárquico.
   - Las competencias de otros niveles quedan excluidas para evitar errores de asignación cruzada.
 
@@ -75,7 +75,7 @@ La herramienta trabaja con **datos locales almacenados en un archivo Excel** ubi
 ### 3.6. Conexiones entre Competencias (Absorción por Nivel)
 
 - En la vista **"Nueva Jerarquía"** se implementa un **sistema de conexiones many-to-many** entre competencias de distintos niveles jerárquicos.
-- El objetivo es trazar la **progresión y absorción** de competencias: una competencia de nivel Inicial (ej: "Comunicación Básica") puede conectarse con una o más competencias de nivel Intermedio (ej: "Comunicación Efectiva"), y así sucesivamente hasta el nivel Cardinal.
+- El objetivo es trazar la **progresión y absorción** de competencias: una competencia de nivel Inicial (ej: "Comunicación Básica") puede conectarse con una o más competencias de nivel Intermedio (ej: "Comunicación Efectiva"), y así sucesivamente hasta el nivel Superior Estratégico.
 - **Modo Conexión**: Un toggle activa el modo de creación de conexiones. El usuario hace click en una competencia de origen, luego en una de destino (de un nivel diferente), y la conexión queda registrada.
 - Las conexiones se visualizan como **líneas SVG bezier** superpuestas sobre las columnas de niveles, con colores según el nivel de origen.
 - **Hover interactivo**: Al pasar el mouse sobre una competencia, se resaltan todas sus conexiones y se atenúan las demás.
@@ -86,7 +86,7 @@ La herramienta trabaja con **datos locales almacenados en un archivo Excel** ubi
 
 - Desde la vista "Nueva Jerarquía", un botón **"Ver Modelo 3D"** abre un modal a pantalla completa con un **modelo tridimensional interactivo** (Three.js).
 - El modelo muestra **4 planos horizontales** (uno por nivel) con las competencias como nodos esféricos y las conexiones como líneas 3D.
-- Colores por nivel: Cardinal (#8B5CF6 violeta), Superior (#1B3A5C azul Salfa), Intermedio (#C72028 rojo Salfa), Inicial (#475569 gris).
+- Colores por nivel: Superior Estratégico (#8B5CF6 violeta), Superior Táctico (#1B3A5C azul Salfa), Intermedio (#C72028 rojo Salfa), Inicial (#475569 gris).
 - Controles de órbita (rotar, zoom, pan) y tooltips al pasar sobre los nodos.
 
 ### 3.8. Favicon
@@ -126,10 +126,10 @@ El archivo Excel contiene 10 hojas de datos estructuradas con los siguientes nom
 
 ## 5. Resumen de Reglas de Negocio Implementadas
 
-1. **Jerarquía Rigurosa**: Un cargo pertenece a exactamente un nivel (Cardinal, Superior, Intermedio o Inicial).
+1. **Jerarquía Rigurosa**: Un cargo pertenece a exactamente un nivel (Superior Estratégico, Superior Táctico, Intermedio o Inicial).
 2. **Exclusividad**: Una competencia específica del pool general pertenece a un solo nivel en el nuevo sistema o se marca como eliminada.
-3. **Transversales + Específicas Cardinal**: El nivel Cardinal tiene competencias específicas propias del pool general (asignables manualmente) y además hereda automáticamente todas las competencias transversales definidas en la sección correspondiente.
-4. **Restricción de Selección**: Un cargo de nivel Superior, Intermedio o Inicial solo puede recibir competencias del pool general asociadas a su propio nivel.
+3. **Transversales + Específicas Superior Estratégico**: El nivel Superior Estratégico tiene competencias específicas propias del pool general (asignables manualmente) y además hereda automáticamente todas las competencias transversales del **Nivel Cardinal** definidas en la sección correspondiente. Estas competencias transversales se aplican a toda la organización.
+4. **Restricción de Selección**: Un cargo de nivel Superior Táctico, Intermedio o Inicial solo puede recibir competencias del pool general asociadas a su propio nivel.
 5. **Trazabilidad**: Las competencias modificadas guardan el nombre nuevo e histórico, y las eliminadas requieren una justificación obligatoria.
 6. **Conexiones Many-to-Many**: Una competencia puede conectarse con múltiples competencias de otros niveles (relación de absorción/progresión). Las conexiones son dinámicas y se pueden crear, modificar y eliminar en tiempo real.
 7. **Detección de Huérfanas**: Las competencias sin conexiones a otros niveles se marcan visualmente como "huérfanas" para facilitar la identificación de brechas en la taxonomía.

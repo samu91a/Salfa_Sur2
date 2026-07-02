@@ -1,0 +1,8 @@
+{
+  "name": "competencias-salfa-sur",
+  "version": "1.0.0",
+  "description": "Frontend estático para plataforma de competencias",
+  "scripts": {
+    "build": "node build.js"
+  }
+}
