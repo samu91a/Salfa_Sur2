@@ -2693,7 +2693,7 @@
                     supabase.from('comp_cargos_antiguo').select('*'),
                     supabase.from('asignacion_comp_cargos').select('*'),
                     supabase.from('configuracion').select('*'),
-                    supabase.from('eliminadas_referencia').select('*').catch(()=>({data:[]})),
+                    supabase.from('eliminadas_referencia').select('*'),
                     supabase.from('propuesta_taxonomica').select('*'),
                     supabase.from('comp_transversales_cardinal').select('*'),
                     supabase.from('mapeo_categorias_niveles').select('*'),
