@@ -12,6 +12,7 @@
     <script src="env.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="icon" type="image/png" href="SALFASUR_Logo2.png">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1999,8 +2000,8 @@
                 <div class="page-header">
                     <div>
                         <h1 class="page-title">Competencias Actuales</h1>
-                        <p class="page-description"><span id="compCountDesc"></span> competencias extraídas de los
-                            perfiles de cargo vigentes, ordenadas de la más básica a la más exigente.</p>
+                        <p class="page-description"><span id="compCountDesc"></span> competencias asignadas a niveles,
+                            ordenadas de la más básica a la más exigente.</p>
                     </div>
                     <div class="header-actions">
                         <button class="btn btn-primary" onclick="openAddCompModal()">
@@ -3683,8 +3684,9 @@
             const totalCargos = state.cargos.length;
 
             // Update dynamic numbers
-            document.getElementById('compCountDesc').textContent = total;
-            document.getElementById('nav-badge-comp').textContent = total;
+            const asignadas = asignadasSupEst + asignadasSupTac + asignadasInt + asignadasIni;
+            document.getElementById('compCountDesc').textContent = asignadas;
+            document.getElementById('nav-badge-comp').textContent = asignadas;
 
             document.getElementById('statsGrid').innerHTML = `
         <div class="stat-card" style="--accent:var(--status-active);cursor:pointer;" onclick="switchView('nuevo-sistema')">
@@ -4030,7 +4032,6 @@
                     <div class="comp-num">${c.id}</div>
                     <div class="comp-info">
                         <div class="comp-name">${c.nombreNuevo || c.nombre}</div>
-                        <div class="comp-cargos">${c.categorias}</div>
                         ${indicatorsHtml}
                     </div>
                     <div class="comp-actions admin-only">
@@ -4595,8 +4596,8 @@
                                 shareLineage = true; // Si no hay linaje aplicable
                             }
 
-                            // Factor multiplicador: x5 de repulsión si no comparten familia (crea cilindros separados)
-                            let repulsionMultiplier = shareLineage ? 1 : 5;
+                            // Factor multiplicador: x10 de repulsión si no comparten familia (crea cilindros separados)
+                            let repulsionMultiplier = shareLineage ? 1 : 10;
                             const currentRepulsion = isConnected ? (repulsion * 0.3) : (repulsion * repulsionMultiplier);
                             
                             const force = currentRepulsion / distSq;
