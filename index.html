@@ -5305,6 +5305,7 @@
                 }));
                 const { error: err1 } = await window.supabaseClient.from('competencias_actuales').upsert(compData);
                 if (err1) throw err1;
+
                 const cargoData = state.cargos.map(c => ({
                     id: c.idCargo,
                     nombre_completo_cargo: c.nombre,
@@ -5313,7 +5314,43 @@
                 }));
                 const { error: err2 } = await window.supabaseClient.from('cargos').upsert(cargoData);
                 if (err2) throw err2;
-                showToast('¡Datos guardados en la nube!', 'success');
+
+                // Sync Transversales
+                const transData = state.competenciasTransversales.map(t => ({
+                    id: t.id,
+                    nombre_competencia: t.nombre,
+                    descripcion: t.descripcion
+                }));
+                if (transData.length > 0) {
+                    await window.supabaseClient.from('comp_transversales_cardinal').upsert(transData);
+                }
+
+                // Sync Asignaciones (Delete all and insert to handle removals)
+                await window.supabaseClient.from('asignacion_comp_cargos').delete().neq('id_cargo', '000');
+                const asignData = state.asignacionCompCargos.map(a => ({
+                    id_cargo: a.idCargo,
+                    nombre_cargo: a.nombreCargo,
+                    id_competencia: a.idComp,
+                    nombre_competencia: a.nombreComp,
+                    nivel: a.nivel
+                }));
+                if (asignData.length > 0) {
+                    await window.supabaseClient.from('asignacion_comp_cargos').insert(asignData);
+                }
+
+                // Sync Conexiones (Delete all and insert)
+                await window.supabaseClient.from('conexiones_competencias').delete().neq('id_origen', '000');
+                const connData = state.conexionesCompetencias.map(c => ({
+                    id_origen: c.idOrigen,
+                    nivel_origen: c.nivelOrigen,
+                    id_destino: c.idDestino,
+                    nivel_destino: c.nivelDestino
+                }));
+                if (connData.length > 0) {
+                    await window.supabaseClient.from('conexiones_competencias').insert(connData);
+                }
+
+                showToast('¡Todos los datos guardados en la nube!', 'success');
             } catch (err) {
                 console.error('Sync error:', err);
                 showToast('Error al sincronizar. Revise la consola.', 'error');
