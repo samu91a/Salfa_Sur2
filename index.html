@@ -87,6 +87,11 @@
             --sidebar-width: 280px;
         }
 
+        /* --- AUTHENTICATION: Hide admin elements for visitors --- */
+        body:not(.is-admin) .admin-only {
+            display: none !important;
+        }
+
         /* ═══ RESET & BASE ═══ */
         *,
         *::before,
@@ -1896,13 +1901,13 @@
             </nav>
             <div class="sidebar-footer">
                 <div style="margin-bottom:16px;">
-                    <button class="btn-export admin-only" onclick="syncToSupabase()" style="margin-bottom:10px; background-color: var(--salfa-blue); color: white;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button class="btn-export admin-only" onclick="syncToSupabase()" style="margin-bottom:10px; font-size:12px; padding:8px 12px; background-color: var(--salfa-blue); color: white; opacity:0.85;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="17 8 12 3 7 8"></polyline>
                             <line x1="12" y1="3" x2="12" y2="15"></line>
                         </svg>
-                        Guardar en la Nube
+                        Sincronizar
                     </button>
                     <button class="btn-export" onclick="openModal('modalExportType')">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1916,7 +1921,14 @@
                         Exportar Reporte
                     </button>
                 </div>
-
+                <div style="text-align:center; padding-bottom:8px;">
+                    <span id="btnLockLogin" onclick="openLoginModal()" style="cursor:pointer; opacity:0.18; transition:opacity 0.3s;" onmouseover="this.style.opacity='0.55'" onmouseout="this.style.opacity=document.body.classList.contains('is-admin')?'0.7':'0.18'" title="Acceso administrativo">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </span>
+                </div>
             </div>
         </aside>
 
@@ -2606,7 +2618,7 @@
                 <button class="modal-close" onclick="closeModal('modalExportType')">&times;</button>
             </div>
             <div class="modal-body" style="text-align:center;">
-                <p style="margin-bottom:24px; color:var(--gray-600);">¿Qué tipo de reporte desea exportar a Excel?</p>
+                <p style="margin-bottom:24px; color:var(--gray-600);">Seleccione el tipo de reporte a generar:</p>
                 <div style="display:flex; flex-direction:column; gap:12px;">
                     <button class="btn btn-danger" style="justify-content:center; padding:12px; font-weight:600;" onclick="exportBranchDiagramPDF(); closeModal('modalExportType');">
                         Exportar Diagrama (PDF)
@@ -2618,6 +2630,30 @@
                         Asignación de Cargos
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ MODAL: LOGIN ADMINISTRADOR ═══ -->
+    <div class="modal-overlay" id="modalLogin" onclick="if(event.target===this) closeModal('modalLogin')">
+        <div class="modal" style="max-width:400px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Acceso Administrativo</h2>
+                <button class="modal-close" onclick="closeModal('modalLogin')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label style="display:block;margin-bottom:6px;font-weight:600;font-size:13px;color:var(--gray-700);">Correo Electrónico</label>
+                    <input type="email" id="loginEmail" style="width:100%;padding:10px 12px;border:1px solid var(--gray-300);border-radius:var(--radius-sm);font-size:14px;" placeholder="correo@ejemplo.com" onkeypress="if(event.key==='Enter')handleLogin()" />
+                </div>
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label style="display:block;margin-bottom:6px;font-weight:600;font-size:13px;color:var(--gray-700);">Contraseña</label>
+                    <input type="password" id="loginPassword" style="width:100%;padding:10px 12px;border:1px solid var(--gray-300);border-radius:var(--radius-sm);font-size:14px;" placeholder="Ingrese su contraseña" onkeypress="if(event.key==='Enter')handleLogin()" />
+                </div>
+                <div id="loginError" style="color:var(--salfa-red);font-size:13px;margin-top:10px;font-weight:500;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="handleLogin()" style="width:100%;">Iniciar Sesión</button>
             </div>
         </div>
     </div>
@@ -2682,7 +2718,18 @@
                 
                 // 2. Inicializar Supabase
                 const supabase = window.supabase.createClient(configEnv.SUPABASE_URL, configEnv.SUPABASE_ANON_KEY);
-                
+                window.supabaseClient = supabase;
+
+                // --- AUTH: Check if admin session exists ---
+                try {
+                    const { data: { session } } = await supabase.auth.getSession();
+                    if (session) {
+                        document.body.classList.add('is-admin');
+                        const lockBtn = document.getElementById('btnLockLogin');
+                        if (lockBtn) lockBtn.style.opacity = '0.7';
+                    }
+                } catch(e) { console.error('Auth check error', e); }
+
                 // 3. Obtener todas las tablas
                 const [
                     { data: competencias },
@@ -2863,8 +2910,8 @@
         }
 
         function saveExcel() {
-            if (!state.excelLoaded) {
-                showToast('Primero carga un archivo Excel', 'error');
+            if (!state.excelLoaded && state.competencias.length === 0) {
+                showToast('No hay datos cargados para exportar', 'error');
                 return;
             }
 
@@ -2980,8 +3027,8 @@
         }
 
         async function exportNormalizedReport() {
-            if (!state.excelLoaded) {
-                showToast('Primero carga un archivo Excel', 'error');
+            if (!state.excelLoaded && state.cargos.length === 0) {
+                showToast('No hay datos cargados para exportar', 'error');
                 return;
             }
 
@@ -3090,7 +3137,7 @@
         }
 
         async function exportCompetenciasList() {
-            if (!state.excelLoaded && state.competencias.length === 0 && state.competenciasTransversales.length === 0) {
+            if (state.competencias.length === 0 && state.competenciasTransversales.length === 0) {
                 showToast('No hay competencias para exportar', 'error');
                 return;
             }
@@ -3200,8 +3247,8 @@
 
         // ─── EXPORT BRANCH DIAGRAM (PDF) ─────────────────────────────────────────────
         function exportBranchDiagramPDF() {
-            if (!state.excelLoaded) {
-                showToast('Primero carga un archivo Excel', 'error');
+            if (!state.excelLoaded && state.competencias.length === 0) {
+                showToast('No hay datos cargados para exportar', 'error');
                 return;
             }
 
@@ -3983,7 +4030,7 @@
                     <div class="comp-num">${c.id}</div>
                     <div class="comp-info">
                         <div class="comp-name">${c.nombreNuevo || c.nombre}</div>
-
+                        <div class="comp-cargos">${c.categorias}</div>
                         ${indicatorsHtml}
                     </div>
                     <div class="comp-actions admin-only">
@@ -4204,11 +4251,15 @@
                     dx = dRect.right - wRect.left; dy = y2;
                 }
 
-                const cpx = (sx + dx) / 2;
+                // Anti-entangling: offset control points per connection index
+                const connIndex = state.conexionesCompetencias.indexOf(cn);
+                const offsetY = (connIndex % 5) * 12 - 24;
+                const cpx1 = sx + (dx - sx) * 0.35;
+                const cpx2 = sx + (dx - sx) * 0.65;
                 const colorClass = levelColorClass[cn.nivelOrigen] || 'inicial-line';
 
                 svgContent += `<path class="connection-line ${colorClass}" 
-            d="M ${sx} ${sy} C ${cpx} ${sy}, ${cpx} ${dy}, ${dx} ${dy}"
+            d="M ${sx} ${sy} C ${cpx1} ${sy + offsetY}, ${cpx2} ${dy + offsetY}, ${dx} ${dy}"
             data-origen="${cn.idOrigen}" data-destino="${cn.idDestino}"/>`;
 
                 const midX = (sx + dx) / 2;
@@ -4241,8 +4292,8 @@
         let nodeMeshes3D = [];
 
         function open3DVisualization() {
-            if (!state.excelLoaded) {
-                showToast('Primero carga un archivo Excel', 'error');
+            if (!state.excelLoaded && state.competencias.length === 0) {
+                showToast('No hay datos cargados', 'error');
                 return;
             }
             document.getElementById('modal3D').classList.add('open');
@@ -5195,6 +5246,78 @@
         // ─── MODAL HANDLERS ─────────────────────────────────────────────────────────
         function openModal(id) { document.getElementById(id).classList.add('open'); }
         function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        // --- AUTHENTICATION LOGIC ---
+        function openLoginModal() {
+            if (document.body.classList.contains('is-admin')) {
+                if (confirm('¿Desea cerrar la sesión de administrador?')) {
+                    window.supabaseClient.auth.signOut().then(() => {
+                        document.body.classList.remove('is-admin');
+                        showToast('Sesión cerrada', 'info');
+                        window.location.reload();
+                    });
+                }
+                return;
+            }
+            document.getElementById('loginError').textContent = '';
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            openModal('modalLogin');
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            if (!email || !password) {
+                document.getElementById('loginError').textContent = 'Ingrese correo y contraseña.';
+                return;
+            }
+            document.getElementById('loginError').textContent = 'Verificando...';
+            const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) {
+                document.getElementById('loginError').textContent = 'Credenciales inválidas o cuenta no autorizada.';
+            } else {
+                document.body.classList.add('is-admin');
+                closeModal('modalLogin');
+                showToast('Sesión de administrador iniciada', 'success');
+                window.location.reload();
+            }
+        }
+
+        // --- CLOUD SYNC LOGIC ---
+        async function syncToSupabase() {
+            if (!window.supabaseClient) {
+                showToast('Error: Cliente no disponible.', 'error');
+                return;
+            }
+            if (!confirm('¿Guardar los cambios actuales en la base de datos?')) return;
+            showToast('Sincronizando...', 'info');
+            try {
+                const compData = state.competencias.map(c => ({
+                    id: c.id,
+                    nombre_competencia: c.nombre,
+                    categorias_cargo_antiguo: c.categorias || '',
+                    nivel_nuevo: c.nivelNuevo || 'Pendiente',
+                    estado: c.estado || 'Activa',
+                    justificacion: c.justificacion || '',
+                    nombre_nuevo: c.nombreNuevo || ''
+                }));
+                const { error: err1 } = await window.supabaseClient.from('competencias_actuales').upsert(compData);
+                if (err1) throw err1;
+                const cargoData = state.cargos.map(c => ({
+                    id: c.idCargo,
+                    nombre_completo_cargo: c.nombre,
+                    categoria_antigua: c.categoriaAntigua || '',
+                    nivel_nuevo: c.nivelNuevo || 'Pendiente'
+                }));
+                const { error: err2 } = await window.supabaseClient.from('cargos').upsert(cargoData);
+                if (err2) throw err2;
+                showToast('¡Datos guardados en la nube!', 'success');
+            } catch (err) {
+                console.error('Sync error:', err);
+                showToast('Error al sincronizar. Revise la consola.', 'error');
+            }
+        }
 
         function openAssignModal(compId) {
             const comp = state.competencias.find(c => c.id === compId);
