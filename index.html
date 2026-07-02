@@ -9,8 +9,7 @@
         content="Herramienta interactiva para la reestructuración del sistema de competencias específicas de Salfa Sur Automotriz.">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="icon" type="image/png" href="SALFASUR_Logo2.png">
@@ -2663,34 +2662,149 @@
             theme3D: 'dark'
         };
 
-        // ─── AUTOMATIC EXCEL LOADING ────────────────────────────────────────────────
-        function loadExcelAutomatically() {
-            fetch('datos_competencias.xlsx')
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Archivo no disponible.');
-                    }
-                    return response.arrayBuffer();
-                })
-                .then(buffer => {
-                    try {
-                        const data = new Uint8Array(buffer);
-                        const wb = XLSX.read(data, { type: 'array' });
-                        parseWorkbook(wb);
-                        state.excelLoaded = true;
-                        document.getElementById('excelDot').classList.add('connected');
-                        document.getElementById('excelStatusText').textContent = 'datos_competencias.xlsx (Autocargado)';
-                        document.getElementById('welcomeCard').style.display = 'none';
-                        showToast('Excel autocargado automáticamente', 'success');
-                        renderAll();
-                    } catch (err) {
-                        console.warn('Error al parsear el Excel autocargado:', err);
-                        showToast('Error al parsear Excel autocargado, cárgalo manualmente.', 'info');
-                    }
-                })
-                .catch(err => {
-                    console.log('Autocarga de Excel no disponible (CORS o archivo no encontrado). Carga el archivo manualmente.', err);
-                });
+        // ─── SUPABASE DATA FETCHING ──────────────────────────────────────────────────
+        async function fetchSupabaseData() {
+            try {
+                // 1. Obtener config de /api/config
+                const configRes = await fetch('/api/config');
+                if (!configRes.ok) throw new Error('No se pudo cargar la configuración de Supabase desde /api/config');
+                const configEnv = await configRes.json();
+                
+                // 2. Inicializar Supabase
+                const supabase = window.supabase.createClient(configEnv.url, configEnv.anonKey);
+                
+                // 3. Obtener todas las tablas
+                const [
+                    { data: competencias },
+                    { data: cargos },
+                    { data: compCargos },
+                    { data: asignacion },
+                    { data: conf },
+                    { data: eliminadas },
+                    { data: propuesta },
+                    { data: transversales },
+                    { data: mapeo },
+                    { data: conexiones }
+                ] = await Promise.all([
+                    supabase.from('competencias_actuales').select('*'),
+                    supabase.from('cargos').select('*'),
+                    supabase.from('comp_cargos_antiguo').select('*'),
+                    supabase.from('asignacion_comp_cargos').select('*'),
+                    supabase.from('configuracion').select('*'),
+                    supabase.from('eliminadas_referencia').select('*').catch(()=>({data:[]})),
+                    supabase.from('propuesta_taxonomica').select('*'),
+                    supabase.from('comp_transversales_cardinal').select('*'),
+                    supabase.from('mapeo_categorias_niveles').select('*'),
+                    supabase.from('conexiones_competencias').select('*')
+                ]);
+
+                // 4. Llenar el state
+                state.competencias = (competencias || []).map(r => ({
+                    id: String(r.id || ''),
+                    nombre: r.nombre_competencia || '',
+                    categorias: r.categorias_cargo_antiguo || '',
+                    nivelNuevo: r.nivel_nuevo || 'Pendiente',
+                    estado: r.estado || 'Activa',
+                    justificacion: r.justificacion || '',
+                    nombreNuevo: r.nombre_nuevo || ''
+                }));
+
+                state.cargos = (cargos || []).map(r => ({
+                    idCargo: r.id || '',
+                    codigo: '', // Ya no aplica
+                    nombre: r.nombre_completo_cargo || '',
+                    categoriaAntigua: r.categoria_antigua || '',
+                    nivelNuevo: r.nivel_nuevo || 'Pendiente'
+                }));
+
+                state.compCargosAntiguo = (compCargos || []).map(r => ({
+                    idComp: String(r.id_competencia || ''),
+                    categoriaCargo: r.categoria_cargo || ''
+                }));
+
+                state.asignacionCompCargos = (asignacion || []).filter(r => r.id_cargo).map(r => ({
+                    idCargo: r.id_cargo || '',
+                    nombreCargo: r.nombre_cargo || '',
+                    idComp: String(r.id_competencia || ''),
+                    nombreComp: r.nombre_competencia || '',
+                    nivel: r.nivel || ''
+                }));
+
+                state.config = {};
+                (conf || []).forEach(r => { state.config[r.clave] = r.valor; });
+                
+                state.eliminadasRef = (eliminadas || []).map(r => ({
+                    id: String(r.id_competencia || r.id || ''),
+                    nombre: r.nombre || r.nombre_competencia || '',
+                    razon: r.razon || r.razon_eliminacion || ''
+                }));
+
+                state.propuestaTax = (propuesta || []).map(r => ({
+                    nivel: r.nivel_nuevo || '',
+                    id: String(r.id_competencia || ''),
+                    nombre: r.nombre_competencia || '',
+                    nivelAnterior: r.nivel_anterior || ''
+                }));
+
+                if (transversales && transversales.length > 0) {
+                    state.competenciasTransversales = transversales.map(r => ({
+                        id: String(r.id || ''),
+                        nombre: r.nombre_competencia || '',
+                        descripcion: r.descripcion || ''
+                    }));
+                } else {
+                    state.competenciasTransversales = [
+                        { id: 'T01', nombre: 'Liderazgo Estratégico', descripcion: 'Capacidad para orientar la organización hacia objetivos estratégicos a largo plazo.' },
+                        { id: 'T02', nombre: 'Visión de Negocio', descripcion: 'Comprensión profunda de las tendencias de la industria, el mercado y el modelo de negocio de Salfa Sur.' },
+                        { id: 'T03', nombre: 'Toma de Decisiones Críticas', descripcion: 'Habilidad para tomar decisiones complejas de alto impacto bajo incertidumbre.' },
+                        { id: 'T04', nombre: 'Gestión del Cambio y Transformación', descripcion: 'Habilidad para inspirar y liderar procesos de transformación y adaptación en la empresa.' }
+                    ];
+                }
+
+                state.fallasModelo = [];
+
+                if (mapeo && mapeo.length > 0) {
+                    state.mapeoCategorias = {};
+                    mapeo.forEach(r => {
+                        if (r.categoria_antigua) {
+                            state.mapeoCategorias[r.categoria_antigua] = r.nivel_nuevo || 'Intermedio';
+                        }
+                    });
+                } else {
+                    state.mapeoCategorias = {
+                        'Subgerente': 'Superior Estratégico',
+                        'Jefe': 'Superior Táctico',
+                        'Coordinador': 'Intermedio',
+                        'Supervisor': 'Intermedio',
+                        'Facilitador': 'Intermedio',
+                        'Encargado': 'Intermedio',
+                        'Vendedor': 'Intermedio',
+                        'Asistente': 'Intermedio',
+                        'Administrador': 'Intermedio',
+                        'Auxiliar': 'Inicial',
+                        'Productivo': 'Inicial'
+                    };
+                }
+
+                state.conexionesCompetencias = (conexiones || []).filter(r => r.id_origen).map(r => ({
+                    idOrigen: String(r.id_origen || ''),
+                    nivelOrigen: r.nivel_origen || '',
+                    idDestino: String(r.id_destino || ''),
+                    nivelDestino: r.nivel_destino || ''
+                }));
+
+                autoClassifyCargos();
+                initializeRangeFilters();
+
+                state.excelLoaded = true;
+                document.getElementById('welcomeCard').style.display = 'none';
+                showToast('Datos cargados desde Supabase exitosamente', 'success');
+                renderAll();
+
+            } catch (err) {
+                console.error('Error cargando datos de Supabase:', err);
+                showToast('Error al conectar con la base de datos', 'error');
+            }
         }
 
         // ─── INITIALIZATION ─────────────────────────────────────────────────────────
@@ -2700,204 +2814,13 @@
                 document.getElementById('loadingScreen').classList.add('hidden');
             }, 800);
             renderDashboard();
-            // Intentar cargar el Excel de forma automática
-            loadExcelAutomatically();
+            fetchSupabaseData();
         }
 
         if (document.readyState === 'loading') {
             window.addEventListener('DOMContentLoaded', initApp);
         } else {
             initApp();
-        }
-
-        // ─── EXCEL I/O ──────────────────────────────────────────────────────────────
-        document.getElementById('excel-file-input').addEventListener('change', function (e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            loadExcel(file);
-        });
-
-        function loadExcel(file) {
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                try {
-                    const data = new Uint8Array(e.target.result);
-                    const wb = XLSX.read(data, { type: 'array' });
-                    parseWorkbook(wb);
-                    state.excelLoaded = true;
-                    document.getElementById('excelDot').classList.add('connected');
-                    document.getElementById('excelStatusText').textContent = file.name;
-                    document.getElementById('welcomeCard').style.display = 'none';
-                    showToast('Excel cargado exitosamente', 'success');
-                    renderAll();
-                } catch (err) {
-                    showToast('Error al leer el archivo Excel: ' + err.message, 'error');
-                    console.error(err);
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        }
-
-        function parseWorkbook(wb) {
-            // Hoja 1: Competencias_Actuales
-            const ws1 = wb.Sheets['Competencias_Actuales'];
-            if (ws1) {
-                const rows = XLSX.utils.sheet_to_json(ws1, { defval: '' });
-                state.competencias = rows.map(r => ({
-                    id: String(r['ID'] || ''),
-                    nombre: r['Nombre de la Competencia'] || '',
-                    categorias: r['Categorías de Cargo (Antiguo)'] || '',
-                    nivelNuevo: r['Nivel Nuevo'] || 'Pendiente',
-                    estado: r['Estado'] || 'Activa',
-                    justificacion: r['Justificación'] || '',
-                    nombreNuevo: r['Nombre Nuevo'] || ''
-                }));
-            }
-
-            // Hoja 2: Cargos
-            const ws2 = wb.Sheets['Cargos'];
-            if (ws2) {
-                const rows = XLSX.utils.sheet_to_json(ws2, { defval: '' });
-                state.cargos = rows.map(r => ({
-                    idCargo: r['ID Cargo'] || '',
-                    codigo: r['Código'] || '',
-                    nombre: r['Nombre Completo del Cargo'] || '',
-                    categoriaAntigua: r['Categoría Antigua'] || '',
-                    nivelNuevo: r['Nivel Nuevo'] || 'Pendiente'
-                }));
-            }
-
-            // Hoja 3: Comp_Cargos_Antiguo
-            const ws3 = wb.Sheets['Comp_Cargos_Antiguo'];
-            if (ws3) {
-                const rows = XLSX.utils.sheet_to_json(ws3, { defval: '' });
-                state.compCargosAntiguo = rows.map(r => ({
-                    idComp: String(r['ID Competencia'] || ''),
-                    categoriaCargo: r['Categoría de Cargo'] || ''
-                }));
-            }
-
-            // Hoja 4: Asignacion_Comp_Cargos
-            const ws4 = wb.Sheets['Asignacion_Comp_Cargos'];
-            if (ws4) {
-                const rows = XLSX.utils.sheet_to_json(ws4, { defval: '' });
-                state.asignacionCompCargos = rows.filter(r => r['ID Cargo']).map(r => ({
-                    idCargo: r['ID Cargo'] || '',
-                    nombreCargo: r['Nombre del Cargo'] || '',
-                    idComp: String(r['ID Competencia'] || ''),
-                    nombreComp: r['Nombre de la Competencia'] || '',
-                    nivel: r['Nivel'] || ''
-                }));
-            }
-
-            // Hoja 5: Configuracion
-            const ws5 = wb.Sheets['Configuracion'];
-            if (ws5) {
-                const rows = XLSX.utils.sheet_to_json(ws5, { defval: '' });
-                state.config = {};
-                rows.forEach(r => { state.config[r['Clave']] = r['Valor']; });
-            }
-
-            // Hoja 6: Eliminadas_Referencia
-            const ws6 = wb.Sheets['Eliminadas_Referencia'];
-            if (ws6) {
-                const rows = XLSX.utils.sheet_to_json(ws6, { defval: '' });
-                state.eliminadasRef = rows.map(r => ({
-                    id: String(r['ID Competencia'] || ''),
-                    nombre: r['Nombre'] || '',
-                    razon: r['Razón de Eliminación'] || ''
-                }));
-            }
-
-            // Hoja 7: Propuesta_Taxonomica
-            const ws7 = wb.Sheets['Propuesta_Taxonomica'];
-            if (ws7) {
-                const rows = XLSX.utils.sheet_to_json(ws7, { defval: '' });
-                state.propuestaTax = rows.map(r => ({
-                    nivel: r['Nivel Nuevo'] || '',
-                    id: String(r['ID Competencia'] || ''),
-                    nombre: r['Nombre de la Competencia'] || '',
-                    nivelAnterior: r['Nivel Anterior'] || ''
-                }));
-            }
-
-            // Nueva Hoja: Comp_Transversales_Cardinal
-            const wsTrans = wb.Sheets['Comp_Transversales_Cardinal'];
-            if (wsTrans) {
-                const rows = XLSX.utils.sheet_to_json(wsTrans, { defval: '' });
-                state.competenciasTransversales = rows.map(r => ({
-                    id: String(r['ID'] || ''),
-                    nombre: r['Nombre de la Competencia'] || '',
-                    descripcion: r['Descripción'] || ''
-                }));
-            } else {
-                state.competenciasTransversales = [
-                    { id: 'T01', nombre: 'Liderazgo Estratégico', descripcion: 'Capacidad para orientar la organización hacia objetivos estratégicos a largo plazo.' },
-                    { id: 'T02', nombre: 'Visión de Negocio', descripcion: 'Comprensión profunda de las tendencias de la industria, el mercado y el modelo de negocio de Salfa Sur.' },
-                    { id: 'T03', nombre: 'Toma de Decisiones Críticas', descripcion: 'Habilidad para tomar decisiones complejas de alto impacto bajo incertidumbre.' },
-                    { id: 'T04', nombre: 'Gestión del Cambio y Transformación', descripcion: 'Habilidad para inspirar y liderar procesos de transformación y adaptación en la empresa.' }
-                ];
-            }
-
-            // Nueva Hoja: Reporte_Fallas_Modelo
-            const wsFallas = wb.Sheets['Reporte_Fallas_Modelo'];
-            if (wsFallas) {
-                const rows = XLSX.utils.sheet_to_json(wsFallas, { defval: '' });
-                state.fallasModelo = rows.map(r => ({
-                    nivel: r['Nivel'] || '',
-                    competenciasAfectadas: r['Competencia Afectada'] || '',
-                    tipoFallo: r['Tipo de Fallo'] || '',
-                    diagnostico: r['Diagnóstico / Sugerencia'] || ''
-                }));
-            } else {
-                state.fallasModelo = [];
-            }
-
-            // Nueva Hoja: Mapeo_Categorias_Niveles
-            const wsMap = wb.Sheets['Mapeo_Categorias_Niveles'];
-            if (wsMap) {
-                const rows = XLSX.utils.sheet_to_json(wsMap, { defval: '' });
-                state.mapeoCategorias = {};
-                rows.forEach(r => {
-                    if (r['Categoría Antigua']) {
-                        state.mapeoCategorias[r['Categoría Antigua']] = r['Nivel Nuevo'] || 'Intermedio';
-                    }
-                });
-            } else {
-                state.mapeoCategorias = {
-                    'Subgerente': 'Superior Estratégico',
-                    'Jefe': 'Superior Táctico',
-                    'Coordinador': 'Intermedio',
-                    'Supervisor': 'Intermedio',
-                    'Facilitador': 'Intermedio',
-                    'Encargado': 'Intermedio',
-                    'Vendedor': 'Intermedio',
-                    'Asistente': 'Intermedio',
-                    'Administrador': 'Intermedio',
-                    'Auxiliar': 'Inicial',
-                    'Productivo': 'Inicial'
-                };
-            }
-
-            // Hoja 11: Conexiones_Competencias
-            const wsConn = wb.Sheets['Conexiones_Competencias'];
-            if (wsConn) {
-                const rows = XLSX.utils.sheet_to_json(wsConn, { defval: '' });
-                state.conexionesCompetencias = rows.filter(r => r['ID Origen']).map(r => ({
-                    idOrigen: String(r['ID Origen'] || ''),
-                    nivelOrigen: r['Nivel Origen'] || '',
-                    idDestino: String(r['ID Destino'] || ''),
-                    nivelDestino: r['Nivel Destino'] || ''
-                }));
-            } else {
-                state.conexionesCompetencias = [];
-            }
-
-            // Autoclasificar cargos
-            autoClassifyCargos();
-
-            // Inicializar filtros
-            initializeRangeFilters();
         }
 
         function autoClassifyCargos() {
