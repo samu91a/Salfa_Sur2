@@ -5031,8 +5031,8 @@
                         : `<div style="font-size:12px;color:var(--gray-400);margin-top:10px;font-style:italic;">Sin competencias específicas asignadas.</div>`;
 
                     let transHtml = (transComps.length > 0)
-                        ? `<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--gray-200);font-size:12px;">
-                    <div style="font-weight:600;color:var(--gray-600);margin-bottom:6px;">Competencias Transversales (${transComps.length})</div>
+                        ? `<div style="font-size:12px;">
+                    <div style="font-weight:600;font-size:13px;color:var(--gray-600);margin-bottom:6px;">Competencias Transversales (${transComps.length})</div>
                     <div style="color:var(--gray-500);font-style:italic;">Se aplican automáticamente a todos los cargos.</div>
                    </div>`
                         : '';
@@ -5047,9 +5047,11 @@
                     ${nivelBadge}
                 </div>
                 <div class="card-body" style="flex:1;">
-                    <div style="font-weight:600;font-size:13px;color:var(--gray-600);">Competencias Específicas (${specificComps.length})</div>
-                    ${specificHtml}
                     ${transHtml}
+                    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--gray-200);font-weight:600;font-size:13px;color:var(--gray-600);">
+                        Competencias Específicas (${specificComps.length})
+                    </div>
+                    ${specificHtml}
                 </div>
                 <div style="padding:12px 20px;background:#f9fafb;border-top:1px solid var(--gray-200);display:flex;justify-content:flex-end;gap:8px;">
                     <button class="btn btn-outline btn-sm" onclick="exportCargoProfilePDF('${c.idCargo}')" style="border-color:var(--gray-300);color:var(--gray-700);">
