@@ -2830,7 +2830,8 @@
             connectionMode: false,
             connectionSource: null,
             selectedNode3D: null,
-            theme3D: 'dark'
+            theme3D: 'dark',
+            selectedCargos: new Set()
         };
 
         // ─── SUPABASE DATA FETCHING ──────────────────────────────────────────────────
@@ -3776,6 +3777,11 @@
             document.getElementById('view-' + viewId).classList.add('active');
             document.querySelector(`.nav-item[data-view="${viewId}"]`).classList.add('active');
 
+            if (viewId !== 'cargos' && state.selectedCargos && state.selectedCargos.size > 0) {
+                state.selectedCargos.clear();
+                updateBulkActionsBar();
+            }
+
             // Re-render specific views when switching
             if (viewId === 'dashboard') renderDashboard();
             if (viewId === 'competencias') renderCompetenciasTable();
@@ -4026,8 +4032,12 @@
                 assignBtns = `<button class="chip-remove" onclick="unassignCargo('${cargo.idCargo}')" title="Quitar">&times;</button>`;
             }
 
-            return `<div class="cargo-chip" draggable="true" data-cargo-id="${cargo.idCargo}" ondblclick="openEditCargoModal('${cargo.idCargo}')" title="Doble clic para editar">
-        <span style="max-width:180px;overflow:hidden;text-overflow:ellipsis;">${cargo.nombre}</span>
+            const isSelected = state.selectedCargos && state.selectedCargos.has(cargo.idCargo);
+            const selectedStyle = isSelected ? 'border: 2px solid var(--salfa-blue); background: #f0f7fc;' : '';
+
+            return `<div class="cargo-chip" draggable="true" data-cargo-id="${cargo.idCargo}" ondblclick="openEditCargoModal('${cargo.idCargo}')" title="Doble clic para editar" style="${selectedStyle}">
+        <input type="checkbox" class="cargo-checkbox" ${isSelected ? 'checked' : ''} onclick="toggleCargoSelection(event, '${cargo.idCargo}')" style="margin-right: 8px; cursor: pointer;">
+        <span style="max-width:160px;overflow:hidden;text-overflow:ellipsis;">${cargo.nombre}</span>
         <span style="font-size:10px;color:var(--gray-400);">(${cargo.categoriaAntigua || 'Sin categoría'})</span>
         ${assignBtns}
     </div>`;
@@ -5442,6 +5452,16 @@
                 const { error: err1 } = await window.supabaseClient.from('competencias_actuales').upsert(compData);
                 if (err1) throw err1;
 
+                // Delete cargos not in state.cargos
+                const { data: dbCargos, error: errDbCargos } = await window.supabaseClient.from('cargos').select('id');
+                if (!errDbCargos && dbCargos) {
+                    const localIds = state.cargos.map(c => c.idCargo);
+                    const idsToDelete = dbCargos.map(d => d.id).filter(id => !localIds.includes(id));
+                    if (idsToDelete.length > 0) {
+                        await window.supabaseClient.from('cargos').delete().in('id', idsToDelete);
+                    }
+                }
+
                 const cargoData = state.cargos.map(c => ({
                     id: c.idCargo,
                     nombre_completo_cargo: c.nombre,
@@ -6215,7 +6235,136 @@
                 if (e.target === overlay) overlay.classList.remove('open');
             });
         });
+
+        // ─── BULK ACTIONS LOGIC ─────────────────────────────────────────────────────
+        function toggleCargoSelection(event, cargoId) {
+            event.stopPropagation(); // Evitar abrir modal de edición
+            if (state.selectedCargos.has(cargoId)) {
+                state.selectedCargos.delete(cargoId);
+            } else {
+                state.selectedCargos.add(cargoId);
+            }
+            renderCargosView();
+            updateBulkActionsBar();
+        }
+
+        function clearCargoSelection() {
+            state.selectedCargos.clear();
+            renderCargosView();
+            updateBulkActionsBar();
+        }
+
+        function updateBulkActionsBar() {
+            const bar = document.getElementById('bulkActionsBar');
+            const countSpan = document.getElementById('bulkSelectedCount');
+            if (!bar || !countSpan) return;
+
+            if (state.selectedCargos.size > 0) {
+                countSpan.textContent = state.selectedCargos.size;
+                bar.classList.add('visible');
+            } else {
+                bar.classList.remove('visible');
+            }
+        }
+
+        function bulkAssignCargos(newLevel) {
+            if (state.selectedCargos.size === 0) return;
+
+            state.cargos.forEach(c => {
+                if (state.selectedCargos.has(c.idCargo)) {
+                    c.nivelNuevo = newLevel;
+                    // Limpiar asignaciones que no coincidan con el nuevo nivel
+                    state.asignacionCompCargos = state.asignacionCompCargos.filter(a => {
+                        if (a.idCargo !== c.idCargo) return true;
+                        const comp = state.competencias.find(comp => comp.id === a.idComp);
+                        return comp && comp.nivelNuevo === newLevel;
+                    });
+                }
+            });
+
+            const count = state.selectedCargos.size;
+            clearCargoSelection();
+            showToast(`${count} cargos movidos a ${newLevel}`, 'success');
+        }
+
+        function bulkDeleteCargos() {
+            if (state.selectedCargos.size === 0) return;
+            if (!confirm(`¿Está seguro que desea eliminar ${state.selectedCargos.size} cargos permanentemente? Esto también borrará sus asignaciones.`)) return;
+
+            // Mantener un log de borrados para la sincronización con Supabase (opcional, si Supabase no purga)
+            // Aquí lo borramos del estado
+            const idsToDelete = Array.from(state.selectedCargos);
+
+            state.cargos = state.cargos.filter(c => !idsToDelete.includes(c.idCargo));
+            state.asignacionCompCargos = state.asignacionCompCargos.filter(a => !idsToDelete.includes(a.idCargo));
+
+            const count = idsToDelete.length;
+            clearCargoSelection();
+            renderAll();
+            showToast(`${count} cargos eliminados localmente. Recuerde Sincronizar para guardar en la nube.`, 'info');
+        }
+
     </script>
+
+    <!-- ─── BULK ACTIONS BAR (HTML) ─── -->
+    <style>
+        .bulk-actions-bar {
+            position: fixed;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 12px 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2), 0 0 0 1px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: bottom 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+        .bulk-actions-bar.visible {
+            bottom: 30px;
+        }
+        .bulk-actions-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            color: var(--gray-800);
+            border-right: 1px solid var(--gray-200);
+            padding-right: 20px;
+        }
+        .bulk-badge {
+            background: var(--salfa-blue);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+        .bulk-btn-group {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+    <div id="bulkActionsBar" class="bulk-actions-bar">
+        <div class="bulk-actions-info">
+            <span class="bulk-badge" id="bulkSelectedCount">0</span>
+            Cargos Seleccionados
+        </div>
+        <div class="bulk-btn-group">
+            <select class="select-input" style="width: 200px; padding: 6px 12px; font-size: 13px; height: 32px;" onchange="if(this.value) { bulkAssignCargos(this.value); this.value=''; }">
+                <option value="">Mover a Nivel...</option>
+                <option value="Superior Estratégico">Superior Estratégico</option>
+                <option value="Superior Táctico">Superior Táctico</option>
+                <option value="Intermedio">Intermedio</option>
+                <option value="Inicial">Inicial</option>
+                <option value="Pendiente">Pendiente (Desasignar)</option>
+            </select>
+            <button class="btn btn-outline" style="height: 32px; padding: 0 12px; font-size: 13px; border-color: var(--salfa-red); color: var(--salfa-red);" onclick="bulkDeleteCargos()">Eliminar Cargos</button>
+            <button class="btn btn-ghost" style="height: 32px; padding: 0 12px; font-size: 13px;" onclick="clearCargoSelection()">Cancelar</button>
+        </div>
+    </div>
 
 </body>
 
