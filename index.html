@@ -2088,6 +2088,15 @@
                             o usa los selectores para mover cargos entre niveles.</p>
                     </div>
                     <div class="header-actions">
+                        <button class="btn btn-outline" style="margin-right: 12px; border-color:var(--salfa-blue); color:var(--salfa-blue);" onclick="openModal('modalImportCargos')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Importar Cargos
+                        </button>
                         <button class="btn btn-primary" onclick="openAddCargoModal()">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2502,6 +2511,122 @@
     </div>
 
     <!-- ═══ MODAL: ADD CARGO ═══ -->
+    <!-- ─── MODALS WIZARD IMPORTACIÓN DE CARGOS ─── -->
+    <!-- Paso 1: Subida de Archivo -->
+    <div class="modal-overlay" id="modalImportCargos">
+        <div class="modal" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Paso 1: Importar Cargos (Excel)</h2>
+                <button class="modal-close" onclick="closeModal('modalImportCargos')">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align: center; padding: 40px 20px;">
+                <div id="dragDropArea" style="border: 2px dashed var(--salfa-blue); padding: 40px 20px; border-radius: var(--radius-md); background: #f0f7fc; cursor: pointer; transition: all 0.2s;" onclick="document.getElementById('importCargosFile').click()">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--salfa-blue)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:12px;">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <h3 style="font-size:16px; color:var(--gray-800); margin:0 0 8px;">Selecciona o arrastra un archivo</h3>
+                    <p style="font-size:13px; color:var(--gray-500); margin:0;">Formatos soportados: .xlsx, .xls</p>
+                    <input type="file" id="importCargosFile" accept=".xlsx, .xls" style="display:none;" onchange="handleCargosFileUpload(event)">
+                </div>
+                <div id="uploadLoader" style="display:none; margin-top:20px;">
+                    <div style="font-size:13px; color:var(--gray-600); margin-bottom:10px;">Leyendo archivo, por favor espere...</div>
+                    <div style="width: 24px; height: 24px; border: 3px solid var(--salfa-blue-100); border-top: 3px solid var(--salfa-blue); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Paso 2: Mapeo de Columnas -->
+    <div class="modal-overlay" id="modalMapCargos">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Paso 2: Relacionar Columnas</h2>
+                <button class="modal-close" onclick="closeModal('modalMapCargos')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:13px; color:var(--gray-600); margin-bottom: 20px;">
+                    El sistema detectó las siguientes columnas en su Excel. Por favor, indique a qué dato corresponden. Solo el "Nombre del Cargo" es obligatorio.
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label">Nombre del Cargo <span style="color:red">*</span></label>
+                        <select class="select-input" id="mapCargoName">
+                            <option value="">Seleccione columna...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Categoría / Clasificación</label>
+                        <select class="select-input" id="mapCargoCategory">
+                            <option value="">(Omitir)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Cargo BUK</label>
+                        <select class="select-input" id="mapCargoBuk">
+                            <option value="">(Omitir)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Área</label>
+                        <select class="select-input" id="mapCargoArea">
+                            <option value="">(Omitir)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sucursal</label>
+                        <select class="select-input" id="mapCargoSucursal">
+                            <option value="">(Omitir)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="display:flex; justify-content:space-between;">
+                <button class="btn btn-outline" onclick="closeModal('modalMapCargos'); openModal('modalImportCargos');">Atrás</button>
+                <button class="btn btn-primary" onclick="processCargosMapping()">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Paso 3: Previsualización y Recomendación -->
+    <div class="modal-overlay" id="modalPreviewCargos">
+        <div class="modal" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Paso 3: Previsualización y Recomendaciones</h2>
+                <button class="modal-close" onclick="closeModal('modalPreviewCargos')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+                    <p style="font-size:13px; color:var(--gray-600); margin:0;">
+                        Se encontraron <strong id="previewCargosCount">0</strong> cargos (se eliminaron duplicados exactos). El sistema ha pre-clasificado su nivel jerárquico. Ajuste según corresponda.
+                    </p>
+                </div>
+                
+                <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                    <table class="data-table" style="width: 100%;">
+                        <thead style="position: sticky; top: 0; z-index: 10;">
+                            <tr>
+                                <th style="width: 5%; text-align: center;"><input type="checkbox" checked onchange="toggleAllPreviewCargos(this.checked)" title="Seleccionar/Deseleccionar todos"></th>
+                                <th style="width: 30%;">Nombre Cargo (Detectado)</th>
+                                <th style="width: 25%;">Clasificación Anterior</th>
+                                <th style="width: 40%;">Nivel Jerárquico Recomendado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="previewCargosBody">
+                            <!-- Filas generadas por JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer" style="display:flex; justify-content:space-between;">
+                <button class="btn btn-outline" onclick="closeModal('modalPreviewCargos'); openModal('modalMapCargos');">Atrás</button>
+                <button class="btn btn-primary" onclick="confirmImportCargos()">Importar y Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── AGREGAR CARGO ──────────────────────────────────────────────────────── -->
     <div class="modal-overlay" id="modalAddCargo">
         <div class="modal">
             <div class="modal-header">
@@ -2706,7 +2831,8 @@
             connectionMode: false,
             connectionSource: null,
             selectedNode3D: null,
-            theme3D: 'dark'
+            theme3D: 'dark',
+            selectedCargos: new Set()
         };
 
         // ─── SUPABASE DATA FETCHING ──────────────────────────────────────────────────
@@ -2773,7 +2899,8 @@
                     codigo: '', // Ya no aplica
                     nombre: r.nombre_completo_cargo || '',
                     categoriaAntigua: r.categoria_antigua || '',
-                    nivelNuevo: r.nivel_nuevo || 'Pendiente'
+                    nivelNuevo: r.nivel_nuevo || 'Pendiente',
+                    metadata: r.metadata || {}
                 }));
 
                 state.compCargosAntiguo = (compCargos || []).map(r => ({
@@ -3651,6 +3778,11 @@
             document.getElementById('view-' + viewId).classList.add('active');
             document.querySelector(`.nav-item[data-view="${viewId}"]`).classList.add('active');
 
+            if (viewId !== 'cargos' && state.selectedCargos && state.selectedCargos.size > 0) {
+                state.selectedCargos.clear();
+                updateBulkActionsBar();
+            }
+
             // Re-render specific views when switching
             if (viewId === 'dashboard') renderDashboard();
             if (viewId === 'competencias') renderCompetenciasTable();
@@ -3901,8 +4033,12 @@
                 assignBtns = `<button class="chip-remove" onclick="unassignCargo('${cargo.idCargo}')" title="Quitar">&times;</button>`;
             }
 
-            return `<div class="cargo-chip" draggable="true" data-cargo-id="${cargo.idCargo}" ondblclick="openEditCargoModal('${cargo.idCargo}')" title="Doble clic para editar">
-        <span style="max-width:180px;overflow:hidden;text-overflow:ellipsis;">${cargo.nombre}</span>
+            const isSelected = state.selectedCargos && state.selectedCargos.has(cargo.idCargo);
+            const selectedStyle = isSelected ? 'border: 2px solid var(--salfa-blue); background: #f0f7fc;' : '';
+
+            return `<div class="cargo-chip" draggable="true" data-cargo-id="${cargo.idCargo}" ondblclick="openEditCargoModal('${cargo.idCargo}')" title="Doble clic para editar" style="${selectedStyle}">
+        <input type="checkbox" class="cargo-checkbox" ${isSelected ? 'checked' : ''} onclick="toggleCargoSelection(event, '${cargo.idCargo}')" style="margin-right: 8px; cursor: pointer;">
+        <span style="max-width:160px;overflow:hidden;text-overflow:ellipsis;">${cargo.nombre}</span>
         <span style="font-size:10px;color:var(--gray-400);">(${cargo.categoriaAntigua || 'Sin categoría'})</span>
         ${assignBtns}
     </div>`;
@@ -5145,7 +5281,8 @@
                 const supEstComps = state.competencias.filter(c => c.nivelNuevo === 'Superior Estratégico' && c.estado !== 'Eliminada');
                 const assignedIds = state.asignacionCompCargos
                     .filter(a => a.idCargo === cargoId)
-                    .map(a => a.idComp);
+                    .map(a => a.idComp)
+                    .filter(idComp => state.competencias.some(c => c.id === idComp));
 
                 let specificHtml = '';
                 if (supEstComps.length > 0) {
@@ -5193,7 +5330,8 @@
             // Get currently assigned competencies
             const assignedIds = state.asignacionCompCargos
                 .filter(a => a.idCargo === cargoId)
-                .map(a => a.idComp);
+                .map(a => a.idComp)
+                .filter(idComp => state.competencias.some(c => c.id === idComp));
 
             if (levelComps.length === 0) {
                 panel.innerHTML = '<div class="empty-state"><h3>Sin competencias disponibles</h3><p>No hay competencias asignadas al nivel ' + cargo.nivelNuevo + '. Primero asigna competencias a este nivel desde la vista de Competencias Actuales.</p></div>' + transHtml;
@@ -5317,11 +5455,22 @@
                 const { error: err1 } = await window.supabaseClient.from('competencias_actuales').upsert(compData);
                 if (err1) throw err1;
 
+                // Delete cargos not in state.cargos
+                const { data: dbCargos, error: errDbCargos } = await window.supabaseClient.from('cargos').select('id');
+                if (!errDbCargos && dbCargos) {
+                    const localIds = state.cargos.map(c => c.idCargo);
+                    const idsToDelete = dbCargos.map(d => d.id).filter(id => !localIds.includes(id));
+                    if (idsToDelete.length > 0) {
+                        await window.supabaseClient.from('cargos').delete().in('id', idsToDelete);
+                    }
+                }
+
                 const cargoData = state.cargos.map(c => ({
                     id: c.idCargo,
                     nombre_completo_cargo: c.nombre,
                     categoria_antigua: c.categoriaAntigua || '',
-                    nivel_nuevo: c.nivelNuevo || 'Pendiente'
+                    nivel_nuevo: c.nivelNuevo || 'Pendiente',
+                    metadata: c.metadata || {}
                 }));
                 const { error: err2 } = await window.supabaseClient.from('cargos').upsert(cargoData);
                 if (err2) throw err2;
@@ -5820,6 +5969,286 @@
             if (btnNuevo) btnNuevo.style.display = isVisibleDiag ? 'inline-flex' : 'none';
         }
 
+        // ─── IMPORTACIÓN DE EXCEL (CARGOS) ──────────────────────────────────────────
+        let importCargosHeaders = [];
+        let importCargosData = [];
+        let importCargosPreview = [];
+
+        async function handleCargosFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('uploadLoader').style.display = 'block';
+            document.getElementById('dragDropArea').style.display = 'none';
+
+            try {
+                const data = await file.arrayBuffer();
+                const workbook = new ExcelJS.Workbook();
+                await workbook.xlsx.load(data);
+                
+                const worksheet = workbook.worksheets[0]; // Tomar la primera hoja
+                importCargosData = [];
+                importCargosHeaders = [];
+
+                // Asumimos que la fila 1 son encabezados
+                const headerRow = worksheet.getRow(1);
+                headerRow.eachCell((cell, colNumber) => {
+                    importCargosHeaders.push({
+                        text: cell.value ? cell.value.toString().trim() : `Col ${colNumber}`,
+                        colIndex: colNumber
+                    });
+                });
+
+                worksheet.eachRow((row, rowNumber) => {
+                    if (rowNumber > 1) { // Ignorar cabecera
+                        const rowData = {};
+                        importCargosHeaders.forEach(h => {
+                            const cellValue = row.getCell(h.colIndex).value;
+                            rowData[h.text] = cellValue !== null && cellValue !== undefined ? cellValue.toString().trim() : '';
+                        });
+                        // Solo agregar si tiene algún dato
+                        if (Object.values(rowData).some(v => v !== '')) {
+                            importCargosData.push(rowData);
+                        }
+                    }
+                });
+
+                populateCargosMappingSelects();
+                
+                document.getElementById('uploadLoader').style.display = 'none';
+                document.getElementById('dragDropArea').style.display = 'block';
+                event.target.value = ''; // reset
+                
+                closeModal('modalImportCargos');
+                openModal('modalMapCargos');
+
+            } catch (err) {
+                console.error("Error leyendo Excel:", err);
+                document.getElementById('uploadLoader').style.display = 'none';
+                document.getElementById('dragDropArea').style.display = 'block';
+                showToast("Error al procesar el archivo Excel. Asegúrese de que sea un archivo válido.", "error");
+            }
+        }
+
+        function populateCargosMappingSelects() {
+            const selects = [
+                { id: 'mapCargoName', keywords: ['cargo real', 'cargo', 'nombre'] },
+                { id: 'mapCargoCategory', keywords: ['clasificacion', 'categoria'] },
+                { id: 'mapCargoBuk', keywords: ['buk'] },
+                { id: 'mapCargoArea', keywords: ['area', 'área'] },
+                { id: 'mapCargoSucursal', keywords: ['sucursal'] }
+            ];
+
+            selects.forEach(s => {
+                const selectEl = document.getElementById(s.id);
+                // Keep first option (empty/placeholder)
+                const firstOpt = selectEl.options[0];
+                selectEl.innerHTML = '';
+                selectEl.appendChild(firstOpt);
+
+                let bestMatch = '';
+
+                // Add all options to the select
+                importCargosHeaders.forEach(h => {
+                    const opt = document.createElement('option');
+                    opt.value = h.text;
+                    opt.textContent = h.text;
+                    selectEl.appendChild(opt);
+                });
+
+                // 1. Exact match attempt
+                const exactMatch = importCargosHeaders.find(h => s.keywords.some(kw => h.text.toLowerCase() === kw));
+                if (exactMatch) bestMatch = exactMatch.text;
+                
+                // 2. Contains match attempt
+                if (!bestMatch) {
+                    const partialMatch = importCargosHeaders.find(h => s.keywords.some(kw => h.text.toLowerCase().includes(kw)));
+                    if (partialMatch) bestMatch = partialMatch.text;
+                }
+
+                if (bestMatch) {
+                    selectEl.value = bestMatch;
+                }
+            });
+        }
+
+        function recommendLevelByCargoCategory(category, name) {
+            const lowerCat = category ? category.toLowerCase() : '';
+            const lowerName = name.toLowerCase();
+            
+            const rules = [
+                {
+                    level: 'Superior Estratégico',
+                    keywords: ['gerente', 'subgerente', 'director']
+                },
+                {
+                    level: 'Superior Táctico',
+                    keywords: ['jefe', 'subjefe', 'coordinador', 'supervisor']
+                },
+                {
+                    level: 'Intermedio',
+                    keywords: ['analista', 'encargado', 'encargada', 'asesor', 'ejecutivo', 'especialista', 'administrativo', 'vendedor', 'junior', 'senior', 'sr']
+                },
+                {
+                    level: 'Inicial',
+                    keywords: ['auxiliar', 'operario', 'anfitrion', 'anfitrión', 'ayudante', 'práctica', 'practicante', 'bodeguero', 'chofer', 'alineador', 'mecanico', 'mecánico', 'productivo']
+                }
+            ];
+
+            if (lowerCat) {
+                for (const rule of rules) {
+                    if (rule.keywords.some(kw => lowerCat.includes(kw))) return rule.level;
+                }
+            }
+            
+            for (const rule of rules) {
+                if (rule.keywords.some(kw => lowerName.includes(kw))) return rule.level;
+            }
+            return 'Pendiente';
+        }
+
+        function processCargosMapping() {
+            const colName = document.getElementById('mapCargoName').value;
+            const colCategory = document.getElementById('mapCargoCategory').value;
+            const colBuk = document.getElementById('mapCargoBuk').value;
+            const colArea = document.getElementById('mapCargoArea').value;
+            const colSucursal = document.getElementById('mapCargoSucursal').value;
+
+            if (!colName) {
+                showToast("El Nombre del Cargo es obligatorio.", "error");
+                return;
+            }
+
+            importCargosPreview = [];
+            const processedNames = new Set();
+
+            importCargosData.forEach(row => {
+                const name = row[colName];
+                if (!name || name === '') return;
+
+                // Capitalize first letter of each word
+                const cleanName = name.trim().split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+
+                if (processedNames.has(cleanName.toLowerCase())) return; // Avoid duplicates in the same file
+                processedNames.add(cleanName.toLowerCase());
+
+                const categoriaAnt = colCategory && row[colCategory] ? row[colCategory].trim() : 'N/A';
+                const recommendedLvl = recommendLevelByCargoCategory(categoriaAnt, cleanName);
+
+                importCargosPreview.push({
+                    selected: true,
+                    nombre: cleanName,
+                    categoriaAntigua: categoriaAnt,
+                    nivelNuevo: recommendedLvl,
+                    metadata: {
+                        buk: colBuk && row[colBuk] ? row[colBuk].trim() : '',
+                        area: colArea && row[colArea] ? row[colArea].trim() : '',
+                        sucursal: colSucursal && row[colSucursal] ? row[colSucursal].trim() : ''
+                    }
+                });
+            });
+
+            renderPreviewTable();
+
+            closeModal('modalMapCargos');
+            openModal('modalPreviewCargos');
+        }
+
+        function renderPreviewTable() {
+            document.getElementById('previewCargosCount').textContent = importCargosPreview.length;
+            const tbody = document.getElementById('previewCargosBody');
+            tbody.innerHTML = '';
+
+            const levels = ['Superior Estratégico', 'Superior Táctico', 'Intermedio', 'Inicial', 'Pendiente'];
+
+            importCargosPreview.forEach((c, index) => {
+                const tr = document.createElement('tr');
+                
+                let selectHtml = `<select class="select-input" style="padding: 4px; font-size: 12px; height: auto;" onchange="updatePreviewLevel(${index}, this.value)">`;
+                levels.forEach(l => {
+                    selectHtml += `<option value="${l}" ${c.nivelNuevo === l ? 'selected' : ''}>${l}</option>`;
+                });
+                selectHtml += `</select>`;
+
+                tr.innerHTML = `
+                    <td style="text-align: center;"><input type="checkbox" class="preview-cargo-chk" ${c.selected ? 'checked' : ''} onchange="updatePreviewSelected(${index}, this.checked)"></td>
+                    <td style="font-size:12px; font-weight:500;">${c.nombre}</td>
+                    <td style="font-size:12px; color:var(--gray-500);">${c.categoriaAntigua}</td>
+                    <td>${selectHtml}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updatePreviewLevel(index, newLevel) {
+            if (importCargosPreview[index]) {
+                importCargosPreview[index].nivelNuevo = newLevel;
+            }
+        }
+
+        function updatePreviewSelected(index, isChecked) {
+            if (importCargosPreview[index]) {
+                importCargosPreview[index].selected = isChecked;
+            }
+            updatePreviewCount();
+        }
+
+        function toggleAllPreviewCargos(isChecked) {
+            importCargosPreview.forEach(c => c.selected = isChecked);
+            document.querySelectorAll('.preview-cargo-chk').forEach(chk => chk.checked = isChecked);
+            updatePreviewCount();
+        }
+
+        function updatePreviewCount() {
+            const count = importCargosPreview.filter(c => c.selected).length;
+            document.getElementById('previewCargosCount').textContent = count;
+        }
+
+        function confirmImportCargos() {
+            let addedCount = 0;
+            let updatedCount = 0;
+
+            const selectedToImport = importCargosPreview.filter(c => c.selected);
+            if (selectedToImport.length === 0) {
+                showToast("No hay cargos seleccionados para importar.", "warning");
+                return;
+            }
+
+            selectedToImport.forEach(newCargo => {
+                const existingIndex = state.cargos.findIndex(c => c.nombre.toLowerCase() === newCargo.nombre.toLowerCase());
+                
+                if (existingIndex >= 0) {
+                    // Update existing
+                    state.cargos[existingIndex].categoriaAntigua = newCargo.categoriaAntigua !== 'N/A' ? newCargo.categoriaAntigua : state.cargos[existingIndex].categoriaAntigua;
+                    
+                    state.cargos[existingIndex].nivelNuevo = newCargo.nivelNuevo;
+                    
+                    // Merge metadata
+                    state.cargos[existingIndex].metadata = {
+                        ...(state.cargos[existingIndex].metadata || {}),
+                        ...newCargo.metadata
+                    };
+                    updatedCount++;
+                } else {
+                    // Add new
+                    const newId = 'C' + Math.random().toString(36).substr(2, 6).toUpperCase();
+                    state.cargos.push({
+                        idCargo: newId,
+                        codigo: '',
+                        nombre: newCargo.nombre,
+                        categoriaAntigua: newCargo.categoriaAntigua !== 'N/A' ? newCargo.categoriaAntigua : '',
+                        nivelNuevo: newCargo.nivelNuevo,
+                        metadata: newCargo.metadata
+                    });
+                    addedCount++;
+                }
+            });
+
+            closeModal('modalPreviewCargos');
+            renderAll();
+            showToast(`Importación exitosa: ${addedCount} nuevos, ${updatedCount} actualizados.`, 'success');
+        }
+
         // Close modals with ESC
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
@@ -5845,7 +6274,136 @@
                 if (e.target === overlay) overlay.classList.remove('open');
             });
         });
+
+        // ─── BULK ACTIONS LOGIC ─────────────────────────────────────────────────────
+        function toggleCargoSelection(event, cargoId) {
+            event.stopPropagation(); // Evitar abrir modal de edición
+            if (state.selectedCargos.has(cargoId)) {
+                state.selectedCargos.delete(cargoId);
+            } else {
+                state.selectedCargos.add(cargoId);
+            }
+            renderCargosView();
+            updateBulkActionsBar();
+        }
+
+        function clearCargoSelection() {
+            state.selectedCargos.clear();
+            renderCargosView();
+            updateBulkActionsBar();
+        }
+
+        function updateBulkActionsBar() {
+            const bar = document.getElementById('bulkActionsBar');
+            const countSpan = document.getElementById('bulkSelectedCount');
+            if (!bar || !countSpan) return;
+
+            if (state.selectedCargos.size > 0) {
+                countSpan.textContent = state.selectedCargos.size;
+                bar.classList.add('visible');
+            } else {
+                bar.classList.remove('visible');
+            }
+        }
+
+        function bulkAssignCargos(newLevel) {
+            if (state.selectedCargos.size === 0) return;
+
+            state.cargos.forEach(c => {
+                if (state.selectedCargos.has(c.idCargo)) {
+                    c.nivelNuevo = newLevel;
+                    // Limpiar asignaciones que no coincidan con el nuevo nivel
+                    state.asignacionCompCargos = state.asignacionCompCargos.filter(a => {
+                        if (a.idCargo !== c.idCargo) return true;
+                        const comp = state.competencias.find(comp => comp.id === a.idComp);
+                        return comp && comp.nivelNuevo === newLevel;
+                    });
+                }
+            });
+
+            const count = state.selectedCargos.size;
+            clearCargoSelection();
+            showToast(`${count} cargos movidos a ${newLevel}`, 'success');
+        }
+
+        function bulkDeleteCargos() {
+            if (state.selectedCargos.size === 0) return;
+            if (!confirm(`¿Está seguro que desea eliminar ${state.selectedCargos.size} cargos permanentemente? Esto también borrará sus asignaciones.`)) return;
+
+            // Mantener un log de borrados para la sincronización con Supabase (opcional, si Supabase no purga)
+            // Aquí lo borramos del estado
+            const idsToDelete = Array.from(state.selectedCargos);
+
+            state.cargos = state.cargos.filter(c => !idsToDelete.includes(c.idCargo));
+            state.asignacionCompCargos = state.asignacionCompCargos.filter(a => !idsToDelete.includes(a.idCargo));
+
+            const count = idsToDelete.length;
+            clearCargoSelection();
+            renderAll();
+            showToast(`${count} cargos eliminados localmente. Recuerde Sincronizar para guardar en la nube.`, 'info');
+        }
+
     </script>
+
+    <!-- ─── BULK ACTIONS BAR (HTML) ─── -->
+    <style>
+        .bulk-actions-bar {
+            position: fixed;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 12px 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2), 0 0 0 1px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: bottom 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+        .bulk-actions-bar.visible {
+            bottom: 30px;
+        }
+        .bulk-actions-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            color: var(--gray-800);
+            border-right: 1px solid var(--gray-200);
+            padding-right: 20px;
+        }
+        .bulk-badge {
+            background: var(--salfa-blue);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+        .bulk-btn-group {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+    <div id="bulkActionsBar" class="bulk-actions-bar">
+        <div class="bulk-actions-info">
+            <span class="bulk-badge" id="bulkSelectedCount">0</span>
+            Cargos Seleccionados
+        </div>
+        <div class="bulk-btn-group">
+            <select class="select-input" style="width: 200px; padding: 6px 12px; font-size: 13px; height: 32px;" onchange="if(this.value) { bulkAssignCargos(this.value); this.value=''; }">
+                <option value="">Mover a Nivel...</option>
+                <option value="Superior Estratégico">Superior Estratégico</option>
+                <option value="Superior Táctico">Superior Táctico</option>
+                <option value="Intermedio">Intermedio</option>
+                <option value="Inicial">Inicial</option>
+                <option value="Pendiente">Pendiente (Desasignar)</option>
+            </select>
+            <button class="btn btn-outline" style="height: 32px; padding: 0 12px; font-size: 13px; border-color: var(--salfa-red); color: var(--salfa-red);" onclick="bulkDeleteCargos()">Eliminar Cargos</button>
+            <button class="btn btn-ghost" style="height: 32px; padding: 0 12px; font-size: 13px;" onclick="clearCargoSelection()">Cancelar</button>
+        </div>
+    </div>
 
 </body>
 
