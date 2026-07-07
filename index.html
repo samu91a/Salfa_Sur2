@@ -6048,6 +6048,14 @@
 
                 let bestMatch = '';
 
+                // Add all options to the select
+                importCargosHeaders.forEach(h => {
+                    const opt = document.createElement('option');
+                    opt.value = h.text;
+                    opt.textContent = h.text;
+                    selectEl.appendChild(opt);
+                });
+
                 // 1. Exact match attempt
                 const exactMatch = importCargosHeaders.find(h => s.keywords.some(kw => h.text.toLowerCase() === kw));
                 if (exactMatch) bestMatch = exactMatch.text;
