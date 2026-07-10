@@ -7388,7 +7388,7 @@
             `, true);
             html += buildAccordionSection('Propósito', `<div class="form-row full"><div><textarea id="imp-proposito" rows="4">${(data.propositoPrincipal || '').replace(/</g, '&lt;')}</textarea></div></div>`);
             
-            html += buildAccordionSection('Contribuciones (' + (data.contribuciones?.length || 0) + ' detectadas)', `<p style="font-size:12px;color:var(--gray-500);">Se importarán ${data.contribuciones?.length || 0} contribuciones encontradas en el documento.</p>`);
+            html += buildAccordionSection('Contribuciones (' + (data.contribuciones?.length || 0) + ' detectadas)', buildContribTable(data.contribuciones));
             
             html += buildAccordionSection('Riesgos Críticos', `<div class="form-row full"><div><textarea id="imp-riesgos" rows="3" placeholder="Uno por línea">${(data.riesgosCriticos || []).join('\n').replace(/</g, '&lt;')}</textarea></div></div>`);
             html += buildAccordionSection('Resultados Claves y KPIs', `
@@ -7444,6 +7444,8 @@
             data.reportaA = document.getElementById('imp-reportaA')?.value || data.reportaA;
             data.propositoPrincipal = document.getElementById('imp-proposito')?.value || data.propositoPrincipal;
             
+            data.contribuciones = readContribsFromForm();
+
             data.riesgosCriticos = getArrayFromTextarea('imp-riesgos');
             data.resultadosClave = getArrayFromTextarea('imp-resultados');
             data.kpis = getArrayFromTextarea('imp-kpis');
