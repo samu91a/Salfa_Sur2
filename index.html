@@ -2362,6 +2362,18 @@
                     </svg>
                     <span>Importar desde Word</span>
                 </div>
+
+                <div class="nav-section-label">Rendimiento</div>
+                <div class="nav-item" data-view="modulo-kpi" onclick="switchView('modulo-kpi')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18" />
+                        <path d="M18 17V9" />
+                        <path d="M13 17V5" />
+                        <path d="M8 17v-3" />
+                    </svg>
+                    <span>Módulo de KPIs</span>
+                </div>
             </nav>
             <div class="sidebar-footer">
                 <div style="margin-bottom:16px;">
@@ -2864,8 +2876,8 @@
             <section class="view" id="view-importar-word">
                 <div class="page-header">
                     <div>
-                        <h1 class="page-title">Importar Perfil desde Word</h1>
-                        <p class="page-subtitle">Suba un archivo .docx con el formato estándar de Salfa Sur para pre-llenar un perfil de cargo.</p>
+                        <h1 class="page-title">Importación Masiva desde Word</h1>
+                        <p class="page-subtitle">Suba uno o más archivos .docx con el formato estándar de Salfa Sur para pre-llenar los perfiles de cargo.</p>
                     </div>
                 </div>
 
@@ -2880,17 +2892,37 @@
                         <path d="M12 18v-6" />
                         <path d="M9 15l3-3 3 3" />
                     </svg>
-                    <h3>Arrastre su archivo .docx aquí</h3>
-                    <p>o haga clic para seleccionar un archivo desde su computador</p>
+                    <h3>Arrastre sus archivos .docx aquí</h3>
+                    <p>o haga clic para seleccionar uno o varios archivos desde su computador</p>
                 </div>
-                <input type="file" id="wordFileInput" accept=".docx" style="display:none;" onchange="handleWordFileSelect(event)">
+                <input type="file" id="wordFileInput" accept=".docx" multiple style="display:none;" onchange="handleWordFileSelect(event)">
 
-                <!-- Import Preview -->
-                <div class="import-preview" id="importPreview">
+                <!-- Inbox for uploaded files -->
+                <div id="importInbox" style="display:none; margin-top: 2rem;">
+                    <h3 style="margin-bottom: 1rem; color: var(--gray-800);">Bandeja de Entrada de Perfiles Extraídos</h3>
+                    <div class="table-container">
+                        <table class="data-table" id="importInboxTable">
+                            <thead>
+                                <tr>
+                                    <th>Archivo Original</th>
+                                    <th>Cargo Detectado</th>
+                                    <th>Estado</th>
+                                    <th style="width:120px;text-align:center;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Inbox items render here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Import Preview (Hidden by default, shown when reviewing an item) -->
+                <div class="import-preview" id="importPreview" style="display:none; margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 2rem;">
                     <div class="import-preview-header">
                         <div>
                             <strong style="font-size:15px;color:var(--gray-800);" id="importFileName"></strong>
-                            <p style="font-size:13px;color:var(--gray-500);margin-top:2px;">Revise y ajuste la información extraída antes de importar</p>
+                            <p style="font-size:13px;color:var(--gray-500);margin-top:2px;">Revise y asigne el perfil extraído</p>
                         </div>
                         <div style="display:flex;gap:8px;">
                             <select id="importTargetCargo" class="filter-select" style="min-width:220px;">
@@ -2903,11 +2935,24 @@
                     <div id="importFormContainer"></div>
 
                     <div class="workflow-actions" style="margin-top:20px;">
-                        <button class="btn-workflow guardar" onclick="cancelImport()">Cancelar</button>
-                        <button class="btn-workflow enviar" onclick="confirmImport()">Importar y Guardar como Borrador</button>
+                        <button class="btn-workflow guardar" onclick="cancelImport()">Cerrar Vista</button>
+                        <button class="btn-workflow enviar" onclick="confirmImport()">Vincular y Guardar</button>
                     </div>
                 </div>
             </section>
+
+        <!-- VIEW 8: MÓDULO DE KPIs -->
+        <section class="view" id="view-modulo-kpi">
+            <header style="margin-bottom: 2rem;">
+                <h1 class="page-title">Módulo de KPIs</h1>
+                <p class="page-subtitle">Gestión de Indicadores Clave de Desempeño</p>
+            </header>
+            <div class="card" style="text-align: center; padding: 4rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem; color: var(--salfa-blue);">🚧</div>
+                <h2 style="margin-bottom: 1rem;">Módulo en Construcción</h2>
+                <p style="color: var(--text-muted);">Este espacio está reservado para la futura integración del código externo del módulo de KPIs.</p>
+            </div>
+        </section>
 
         </main>
     </div>
@@ -2982,7 +3027,32 @@
             </div>
         </div>
     </div>
+    <!-- ═══ MODAL: APROBAR PERFIL ═══ -->
+    <div class="modal-overlay" id="modalAprobacionArea">
+        <div class="modal" style="max-width:450px;width:95%;">
+            <div class="modal-header">
+                <h2 class="modal-title">Aprobar Perfil</h2>
+                <button class="modal-close" onclick="closeModal('modalAprobacionArea')">&times;</button>
+            </div>
+            <div class="modal-body" style="padding:20px;">
+                <label style="display:block;font-weight:600;font-size:13px;color:var(--gray-700);margin-bottom:8px;">Área que Aprueba:</label>
+                <select id="aprobacionAreaSelect" style="width:100%;padding:10px;border:1px solid var(--gray-300);border-radius:var(--radius-sm);font-size:13px;margin-bottom:15px;box-sizing:border-box;">
+                    <option value="Gerencia General">Gerencia General</option>
+                    <option value="Gerencia de Personas">Gerencia de Personas</option>
+                    <option value="Jefatura Directa">Jefatura Directa</option>
+                    <option value="Desarrollo Organizacional">Desarrollo Organizacional</option>
+                    <option value="Otra">Otra...</option>
+                </select>
 
+                <label style="display:block;font-weight:600;font-size:13px;color:var(--gray-700);margin-bottom:8px;">Comentario (Opcional):</label>
+                <textarea id="aprobacionComentario" rows="3" style="width:100%;padding:10px;border:1px solid var(--gray-300);border-radius:var(--radius-sm);font-size:13px;font-family:'Inter',sans-serif;resize:vertical;box-sizing:border-box;" placeholder="Observaciones de la aprobación..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('modalAprobacionArea')">Cancelar</button>
+                <button class="btn btn-primary" onclick="confirmAprobarPerfil()">Confirmar Aprobación</button>
+            </div>
+        </div>
+    </div>
     <!-- ═══ MODAL: ASSIGN LEVEL ═══ -->
     <div class="modal-overlay" id="modalAssignLevel">
         <div class="modal">
@@ -6853,14 +6923,28 @@
 
         function aprobarPerfil() {
             guardarPerfilFromForm();
+            document.getElementById('aprobacionComentario').value = '';
+            document.getElementById('aprobacionAreaSelect').value = 'Jefatura Directa';
+            openModal('modalAprobacionArea');
+        }
+
+        function confirmAprobarPerfil() {
             const perfil = getPerfilForCargo(state.currentPerfilEditId);
             if (!perfil) return;
+            
+            const area = document.getElementById('aprobacionAreaSelect').value;
+            const comentario = document.getElementById('aprobacionComentario').value.trim();
+            
             perfil.estadoPerfil = 'Aprobado';
+            perfil.aprobadoPor = area;
+            
             state.historialAprobaciones.unshift({
                 id: Date.now(), perfilId: state.currentPerfilEditId, accion: 'Aprobado',
-                comentario: '', usuario: 'Admin', fecha: new Date().toISOString()
+                comentario: comentario, usuario: area, fecha: new Date().toISOString()
             });
-            showToast('Perfil aprobado exitosamente', 'success');
+            
+            showToast(`Perfil aprobado por ${area}`, 'success');
+            closeModal('modalAprobacionArea');
             closeModal('modalEditarPerfil');
             renderPerfiles();
         }
@@ -6966,6 +7050,130 @@
             openModal('modalVerPerfil');
         }
 
+        function parseWordHtml(htmlString) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlString, 'text/html');
+            const textContent = doc.body.textContent || '';
+            const allTextLines = textContent.split('\n').map(l => l.trim()).filter(l => l);
+
+            const data = {
+                nombreCargo: '', ciudad: '', gerencia: '', area: '', unidad: '', reportaA: '', areasACargo: '',
+                numReportesDirectos: '', propositoPrincipal: '', contribuciones: [],
+                riesgosCriticos: [], resultadosClave: [], kpis: [], relacionesInternas: [],
+                relacionesExternas: [], formacion: '', experiencia: '', otrosConocimientos: [],
+                condicionesFisicas: [], otrosRequisitos: [], realizadoPor: '', aprobadoPor: '',
+                fechaAprobacion: '', ocupanteActual: ''
+            };
+
+            // Heuristic 1: Table parsing for Contribuciones
+            const tables = doc.querySelectorAll('table');
+            tables.forEach(table => {
+                const text = table.textContent.toLowerCase();
+                if (text.includes('acciones') && text.includes('logro esperado')) {
+                    const rows = table.querySelectorAll('tr');
+                    rows.forEach(tr => {
+                        const cells = tr.querySelectorAll('td, th');
+                        if (cells.length >= 2) {
+                            const num = cells[0].textContent.trim();
+                            const accion = cells[1].textContent.trim();
+                            const logro = cells[2] ? cells[2].textContent.trim() : '';
+                            if (num && !isNaN(parseInt(num)) && accion && accion.toLowerCase() !== 'acciones') {
+                                data.contribuciones.push({ numero: num, accion: accion, logro_esperado: logro });
+                            }
+                        }
+                    });
+                }
+            });
+
+            // Heuristic 2: Line by line sequential parsing
+            let section = '';
+            for (let i = 0; i < allTextLines.length; i++) {
+                const line = allTextLines[i];
+                const lower = line.toLowerCase();
+
+                if (lower.includes('ciudad:') && lower.includes('gerencia:')) {
+                    const parts = line.split(/gerencia:/i);
+                    data.ciudad = parts[0].replace(/ciudad:/i, '').trim();
+                    data.gerencia = parts[1] ? parts[1].trim() : '';
+                } else if (lower.startsWith('área:') || lower.startsWith('area:')) {
+                    const parts = line.split(/unidad:/i);
+                    data.area = parts[0].replace(/área:|area:/i, '').trim();
+                    if (parts.length > 1) data.unidad = parts[1].trim();
+                } else if (lower.startsWith('puesto al que reporta:')) {
+                    data.reportaA = line.replace(/puesto al que reporta:/i, '').trim();
+                } else if (lower.startsWith('áreas a su cargo:') || lower.startsWith('areas a su cargo:')) {
+                    const parts = line.split(/nº de reportes directos:|n° de reportes directos:/i);
+                    data.areasACargo = parts[0].replace(/áreas a su cargo:|areas a su cargo:/i, '').trim();
+                    if (parts.length > 1) data.numReportesDirectos = parts[1].trim();
+                } else if (lower.startsWith('propósito principal del cargo:')) {
+                    section = 'proposito';
+                } else if (lower.includes('principales contribuciones')) {
+                    section = 'contribuciones_skip'; // Already parsed via tables
+                } else if (lower.includes('riesgos críticos de gestión')) {
+                    section = 'riesgos';
+                } else if (lower.includes('resultados claves:')) {
+                    section = 'resultados';
+                } else if (lower.includes('indicadores clave de desempeño')) {
+                    section = 'kpis';
+                } else if (lower.includes('relaciones claves internas') || lower.includes('relaciones clave internas')) {
+                    section = 'relaciones_int';
+                } else if (lower.includes('relaciones clave externas') || lower.includes('relaciones claves externas')) {
+                    section = 'relaciones_ext';
+                } else if (lower.startsWith('formación (estudios')) {
+                    data.formacion = line.split(':')[1]?.trim() || '';
+                    section = '';
+                } else if (lower.startsWith('experiencia:')) {
+                    data.experiencia = line.split(':')[1]?.trim() || '';
+                    section = '';
+                } else if (lower.startsWith('otros conocimientos')) {
+                    section = 'conocimientos';
+                } else if (lower.includes('condiciones físicas de trabajo')) {
+                    section = 'condiciones';
+                } else if (lower.includes('otros requisitos específico')) {
+                    section = 'requisitos';
+                } else if (lower.startsWith('realizado por:')) {
+                    const parts = line.split(/aprobado por:/i);
+                    data.realizadoPor = parts[0].replace(/realizado por:/i, '').trim();
+                    if (parts.length > 1) data.aprobadoPor = parts[1].trim();
+                    section = '';
+                } else if (lower.startsWith('fecha ') && (lower.includes('ocupante:') || allTextLines[i+1]?.toLowerCase().includes('ocupante:'))) {
+                    const parts = line.split(/ocupante:/i);
+                    data.fechaAprobacion = parts[0].replace(/fecha /i, '').trim();
+                    if (parts.length > 1) data.ocupanteActual = parts[1].trim();
+                    section = '';
+                } else {
+                    // Collect line into current section
+                    const cleanLine = line.replace(/^[\-•o\d]+[\.\)]?\s*/, '').trim();
+                    if (cleanLine && cleanLine.length > 2 && section && section !== 'contribuciones_skip') {
+                        if (section === 'proposito') {
+                            // Don't append if it's the instruction hint text
+                            if (!lower.includes('identifique brevemente el nivel')) {
+                                data.propositoPrincipal += (data.propositoPrincipal ? ' ' : '') + line;
+                            }
+                        }
+                        else if (section === 'riesgos' && !lower.includes('aspectos que pudieran afectar') && !lower.includes('puntos críticos de gestión')) data.riesgosCriticos.push(cleanLine);
+                        else if (section === 'resultados' && !lower.includes('indica los principales')) data.resultadosClave.push(cleanLine);
+                        else if (section === 'kpis') data.kpis.push(cleanLine);
+                        else if (section === 'relaciones_int') data.relacionesInternas.push(cleanLine);
+                        else if (section === 'relaciones_ext') data.relacionesExternas.push(cleanLine);
+                        else if (section === 'conocimientos') data.otrosConocimientos.push(cleanLine);
+                        else if (section === 'condiciones' && !lower.includes('condiciones físicas de trabajo')) data.condicionesFisicas.push(cleanLine);
+                        else if (section === 'requisitos' && !lower.includes('otros requisitos específico')) data.otrosRequisitos.push(cleanLine);
+                    }
+                }
+                
+                // Extract possible Cargo name from first few lines
+                if (i > 0 && i < 6 && !data.nombreCargo && !lower.includes('fecha') && !lower.includes('descripción de cargo')) {
+                    // Usually the cargo name is right after the header
+                    if (line.length > 5 && !line.includes(':')) {
+                        data.nombreCargo = line.replace(/\.$/, '').trim(); 
+                    }
+                }
+            }
+
+            return data;
+        }
+
         // ─── HISTORIAL ──────────────────────────────────────────────────────────────
         function openHistorialModal(cargoId) {
             const cargo = state.cargos.find(c => c.idCargo === cargoId);
@@ -6991,46 +7199,113 @@
             openModal('modalHistorial');
         }
 
-        // ─── WORD IMPORT ────────────────────────────────────────────────────────────
+        // ─── WORD IMPORT (BULK & HTML PARSING) ──────────────────────────────────────
         function handleWordDrop(event) {
             event.preventDefault();
             document.getElementById('wordDropzone').classList.remove('dragover');
-            const file = event.dataTransfer.files[0];
-            if (file) processWordFile(file);
+            const files = event.dataTransfer.files;
+            if (files.length > 0) processWordFiles(files);
         }
 
         function handleWordFileSelect(event) {
-            const file = event.target.files[0];
-            if (file) processWordFile(file);
+            const files = event.target.files;
+            if (files.length > 0) processWordFiles(files);
         }
 
-        async function processWordFile(file) {
-            if (!file.name.endsWith('.docx')) { showToast('Solo se aceptan archivos .docx', 'error'); return; }
-            showToast('Procesando archivo Word...', 'info');
-            try {
-                const arrayBuffer = await file.arrayBuffer();
-                const result = await mammoth.extractRawText({ arrayBuffer });
-                const text = result.value;
-                const parsed = parseWordContent(text);
+        async function processWordFiles(files) {
+            showToast(`Procesando ${files.length} archivo(s)...`, 'info');
+            document.getElementById('wordDropzone').style.display = 'none';
+            document.getElementById('importInbox').style.display = 'block';
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (!file.name.endsWith('.docx')) {
+                    showToast(`Archivo omitido: ${file.name} (Solo .docx)`, 'error');
+                    continue;
+                }
+                
+                try {
+                    const arrayBuffer = await file.arrayBuffer();
+                    // Use convertToHtml to keep table structures for better parsing
+                    const result = await mammoth.convertToHtml({ arrayBuffer });
+                    const html = result.value;
+                    const parsed = parseWordHtml(html);
+                    
+                    // Push to inbox state
+                    state.importInbox = state.importInbox || [];
+                    
+                    // Attempt auto-match cargo name
+                    let matchedCargoId = '';
+                    if (parsed.nombreCargo) {
+                        const match = state.cargos.find(c => c.nombre.toLowerCase() === parsed.nombreCargo.toLowerCase());
+                        if (match) matchedCargoId = match.idCargo;
+                    }
 
-                state.importTempData = parsed;
-                document.getElementById('importFileName').textContent = file.name;
+                    const inboxItem = {
+                        id: 'inb_' + Date.now() + '_' + i,
+                        fileName: file.name,
+                        data: parsed,
+                        matchedCargoId: matchedCargoId,
+                        status: 'Por revisar'
+                    };
+                    state.importInbox.push(inboxItem);
 
-                // Populate cargo dropdown
-                const select = document.getElementById('importTargetCargo');
-                select.innerHTML = '<option value="">— Seleccione cargo destino —</option>' +
-                    '<option value="__NEW__">+ Crear nuevo cargo</option>' +
-                    state.cargos.map(c => `<option value="${c.idCargo}">${c.nombre} (${c.nivelNuevo})</option>`).join('');
-
-                // Build import preview form
-                buildImportPreviewForm(parsed);
-                document.getElementById('importPreview').classList.add('visible');
-                document.getElementById('wordDropzone').style.display = 'none';
-                showToast('Archivo procesado. Revise la información extraída.', 'success');
-            } catch (err) {
-                console.error('Error processing Word:', err);
-                showToast('Error al procesar el archivo Word', 'error');
+                } catch (err) {
+                    console.error('Error processing Word:', err);
+                    showToast(`Error al procesar ${file.name}`, 'error');
+                }
             }
+            renderInboxTable();
+            showToast('Archivos procesados correctamente', 'success');
+        }
+
+        function renderInboxTable() {
+            const tbody = document.querySelector('#importInboxTable tbody');
+            tbody.innerHTML = '';
+            (state.importInbox || []).forEach(item => {
+                const tr = document.createElement('tr');
+                let cargoStr = 'No asignado / Nuevo';
+                if (item.matchedCargoId) {
+                    const c = state.cargos.find(c => c.idCargo === item.matchedCargoId);
+                    if (c) cargoStr = c.nombre;
+                }
+
+                tr.innerHTML = `
+                    <td><strong>${item.fileName}</strong><br><small style="color:var(--gray-500);">${item.data.nombreCargo || 'Nombre no detectado'}</small></td>
+                    <td>${cargoStr}</td>
+                    <td><span class="badge ${item.status === 'Importado' ? 'badge-active' : 'badge-pending'}">${item.status}</span></td>
+                    <td style="text-align:center;">
+                        ${item.status === 'Por revisar' ? `<button class="btn-workflow enviar" style="padding:4px 8px;font-size:12px;" onclick="reviewInboxItem('${item.id}')">Revisar</button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function reviewInboxItem(itemId) {
+            const item = state.importInbox.find(i => i.id === itemId);
+            if (!item) return;
+
+            state.currentInboxReviewId = itemId;
+            state.importTempData = item.data;
+            document.getElementById('importFileName').textContent = item.fileName;
+
+            // Populate cargo dropdown
+            const select = document.getElementById('importTargetCargo');
+            select.innerHTML = '<option value="">— Seleccione cargo destino —</option>' +
+                '<option value="__NEW__">+ Crear nuevo cargo</option>' +
+                state.cargos.map(c => `<option value="${c.idCargo}" ${c.idCargo === item.matchedCargoId ? 'selected' : ''}>${c.nombre} (${c.nivelNuevo})</option>`).join('');
+
+            // Build import preview form
+            buildImportPreviewForm(item.data);
+            
+            document.getElementById('importPreview').style.display = 'block';
+            document.getElementById('importPreview').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelImport() {
+            document.getElementById('importPreview').style.display = 'none';
+            state.currentInboxReviewId = null;
         }
 
         function parseWordContent(text) {
@@ -7215,17 +7490,19 @@
             if (!cargo) { showToast('Cargo no encontrado', 'error'); return; }
             const perfil = getPerfilForCargo(cargoId);
 
-            showToast('Generando PDF...', 'info');
+            showToast('Generando PDF estructurado...', 'info');
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-            const black = [0, 0, 0];
-            const darkGray = [50, 50, 50];
-            const tableHeadBg = [220, 220, 220];
+            const primaryColor = [27, 58, 92]; // #1B3A5C Salfa Blue
+            const secondaryColor = [199, 32, 40]; // #C72028 Salfa Red
+            const lightGray = [240, 240, 240];
 
-            // 1. HEADER
+            let startY = 15;
+
+            // 1. HEADER LOGO
             try {
-                const logoBase64 = await getBase64ImageFromUrl('SALFASUR_Logo2.png');
+                const logoBase64 = await getBase64ImageFromUrl('SALFASUR_Logo3.png');
                 doc.addImage(logoBase64, 'PNG', 14, 8, 35, 13);
             } catch (e) { console.warn('Logo not loaded', e); }
 
