@@ -6698,11 +6698,11 @@
 
                 let actions = '';
                 if (estado === 'Sin Perfil') {
-                    actions = `<button class="perfiles-action-btn btn-crear admin-only" onclick="crearPerfilVacio('${c.idCargo}')">➕ Crear Perfil</button>`;
+                    actions = `<button class="perfiles-action-btn btn-crear" onclick="crearPerfilVacio('${c.idCargo}')">➕ Crear Perfil</button>`;
                 } else {
                     actions = `
                         <button class="perfiles-action-btn" onclick="openVerPerfilModal('${c.idCargo}')" title="Ver">👁️</button>
-                        <button class="perfiles-action-btn admin-only" onclick="openEditarPerfilModal('${c.idCargo}')" title="Editar">✏️</button>
+                        <button class="perfiles-action-btn" onclick="openEditarPerfilModal('${c.idCargo}')" title="Editar">✏️</button>
                         <button class="perfiles-action-btn" onclick="exportCargoProfilePDF('${c.idCargo}')" title="PDF">📄</button>
                         <button class="perfiles-action-btn" onclick="openHistorialModal('${c.idCargo}')" title="Historial">🕐</button>
                     `;
@@ -7517,8 +7517,15 @@
                 const lower = line.toLowerCase();
 
                 // Detect sections
-                if (lower.includes('ciudad:')) { data.ciudad = line.split(':').slice(1).join(':').trim(); continue; }
-                if (lower.includes('gerencia') && !lower.includes('gerencias') && line.includes(':')) { data.gerencia = line.split(':').slice(1).join(':').trim(); section = ''; continue; }
+                if (lower.match(/^ciudad\s*:/)) { data.ciudad = line.split(':').slice(1).join(':').trim(); continue; }
+                if (lower.startsWith('gerencia') && !lower.includes('gerencias')) {
+                    if (line.includes(':')) {
+                        data.gerencia = line.split(':').slice(1).join(':').trim();
+                    } else {
+                        data.gerencia = line.trim();
+                    }
+                    section = ''; continue;
+                }
                 if (lower.startsWith('área:') || lower.startsWith('area:')) { data.area = line.split(':').slice(1).join(':').trim(); continue; }
                 if (lower.startsWith('unidad:')) { data.unidad = line.split(':').slice(1).join(':').trim(); continue; }
                 if (lower.includes('puesto al que reporta') || lower.includes('reporta a')) { data.reportaA = line.split(':').slice(1).join(':').trim(); continue; }
@@ -7889,12 +7896,14 @@
                 return aCat !== '' && aCat === cCat;
             }) : [];
             let comps = [];
-            directAssigned.forEach(a => comps.push(a.nombreCompetencia));
+            directAssigned.forEach(a => comps.push(a.nombreComp));
             oldAssigned.forEach(a => {
-                const cObj = state.competenciasActuales.find(x => x.id === a.idCompetencia);
+                const cObj = state.competencias.find(x => x.id === a.idCompetencia);
                 if (cObj) comps.push(cObj.nombreNuevo || cObj.nombre);
             });
-            const compText = 'Competencias Corporativas:\n' + [...new Set(comps)].map(c => `• ${c}`).join('\n');
+            const transComps = state.competenciasTransversales || [];
+            let transText = transComps.map(c => `• ${c.nombre}`).join('\n');
+            const compText = 'Competencias Corporativas:\n' + transText + '\n\nCompetencias Específicas:\n' + [...new Set(comps)].map(c => `• ${c}`).join('\n');
 
             doc.autoTable({
                 startY: startY,
