@@ -6607,8 +6607,12 @@
             if (p.relacionesExternas && p.relacionesExternas.length > 0) score += 5;
             if (p.formacion && p.formacion.trim()) score += 10;
             if (p.experiencia && p.experiencia.trim()) score += 10;
-            const assignedComps = state.asignacionCompCargos.filter(a => a.idCargo === cargoId);
-            if (assignedComps.length > 0) score += 10;
+            
+            const cargo = state.cargos.find(c => c.idCargo === cargoId);
+            const directAssigned = state.asignacionCompCargos.filter(a => a.idCargo === cargoId);
+            const oldAssigned = cargo ? state.compCargosAntiguo.filter(a => a.categoriaCargo === cargo.categoriaAntigua) : [];
+            
+            if (directAssigned.length > 0 || oldAssigned.length > 0) score += 10;
             return score;
         }
 
@@ -7329,9 +7333,123 @@
             document.getElementById('importPreview').scrollIntoView({ behavior: 'smooth' });
         }
 
+        function buildImportPreviewForm(data) {
+            let html = '';
+            html += buildAccordionSection('Identificación', `
+                <div class="form-row"><div><label>Ciudad</label><input type="text" id="imp-ciudad" value="${(data.ciudad || '').replace(/"/g, '&quot;')}"></div>
+                <div><label>Gerencia</label><input type="text" id="imp-gerencia" value="${(data.gerencia || '').replace(/"/g, '&quot;')}"></div></div>
+                <div class="form-row"><div><label>Área</label><input type="text" id="imp-area" value="${(data.area || '').replace(/"/g, '&quot;')}"></div>
+                <div><label>Reporta a</label><input type="text" id="imp-reportaA" value="${(data.reportaA || '').replace(/"/g, '&quot;')}"></div></div>
+            `, true);
+            html += buildAccordionSection('Propósito', `<div class="form-row full"><div><textarea id="imp-proposito" rows="4">${(data.propositoPrincipal || '').replace(/</g, '&lt;')}</textarea></div></div>`);
+            
+            html += buildAccordionSection('Contribuciones (' + (data.contribuciones?.length || 0) + ' detectadas)', `<p style="font-size:12px;color:var(--gray-500);">Se importarán ${data.contribuciones?.length || 0} contribuciones encontradas en el documento.</p>`);
+            
+            html += buildAccordionSection('Riesgos Críticos', `<div class="form-row full"><div><textarea id="imp-riesgos" rows="3" placeholder="Uno por línea">${(data.riesgosCriticos || []).join('\n').replace(/</g, '&lt;')}</textarea></div></div>`);
+            html += buildAccordionSection('Resultados Claves y KPIs', `
+                <div class="form-row full"><div><label>Resultados Claves</label><textarea id="imp-resultados" rows="3" placeholder="Uno por línea">${(data.resultadosClave || []).join('\n').replace(/</g, '&lt;')}</textarea></div></div>
+                <div class="form-row full"><div><label>KPIs</label><textarea id="imp-kpis" rows="3" placeholder="Uno por línea">${(data.kpis || []).join('\n').replace(/</g, '&lt;')}</textarea></div></div>
+            `);
+            html += buildAccordionSection('Relaciones Claves', `
+                <div class="form-row full"><div><label>Relaciones Internas</label><textarea id="imp-relInternas" rows="2" placeholder="Uno por línea">${(data.relacionesInternas || []).join('\n').replace(/</g, '&lt;')}</textarea></div></div>
+                <div class="form-row full"><div><label>Relaciones Externas</label><textarea id="imp-relExternas" rows="2" placeholder="Uno por línea">${(data.relacionesExternas || []).join('\n').replace(/</g, '&lt;')}</textarea></div></div>
+            `);
+
+            html += buildAccordionSection('Requisitos (Formación y Experiencia)', `
+                <div class="form-row full"><div><label>Formación</label><input type="text" id="imp-formacion" value="${(data.formacion || '').replace(/"/g, '&quot;')}"></div></div>
+                <div class="form-row full"><div><label>Experiencia</label><input type="text" id="imp-experiencia" value="${(data.experiencia || '').replace(/"/g, '&quot;')}"></div></div>
+                <div class="form-row full"><div><label>Otros Conocimientos</label><textarea id="imp-conocimientos" rows="2" placeholder="Uno por línea">${(data.otrosConocimientos || []).join('\n').replace(/</g, '&lt;')}</textarea></div></div>
+                <div class="form-row full"><div><label>Condiciones Físicas</label><textarea id="imp-condiciones" rows="2" placeholder="Uno por línea">${(data.condicionesFisicas || []).join('\n').replace(/</g, '&lt;')}</textarea></div></div>
+                <div class="form-row full"><div><label>Otros Requisitos</label><textarea id="imp-requisitos" rows="2" placeholder="Uno por línea">${(data.otrosRequisitos || []).join('\n').replace(/</g, '&lt;')}</textarea></div></div>
+            `);
+            
+            html += buildAccordionSection('Datos de Aprobación', `
+                <div class="form-row"><div><label>Realizado por</label><input type="text" id="imp-realizadoPor" value="${(data.realizadoPor || '').replace(/"/g, '&quot;')}"></div>
+                <div><label>Aprobado por</label><input type="text" id="imp-aprobadoPor" value="${(data.aprobadoPor || '').replace(/"/g, '&quot;')}"></div></div>
+                <div class="form-row"><div><label>Fecha</label><input type="text" id="imp-fecha" value="${(data.fechaAprobacion || '').replace(/"/g, '&quot;')}"></div>
+                <div><label>Ocupante</label><input type="text" id="imp-ocupante" value="${(data.ocupanteActual || '').replace(/"/g, '&quot;')}"></div></div>
+            `);
+            document.getElementById('importFormContainer').innerHTML = html;
+        }
+
         function cancelImport() {
-            document.getElementById('importPreview').style.display = 'none';
-            state.currentInboxReviewId = null;
+            state.importTempData = null;
+            document.getElementById('importPreview').classList.remove('visible');
+            document.getElementById('wordDropzone').style.display = '';
+            document.getElementById('wordFileInput').value = '';
+        }
+
+        function confirmImport() {
+            const targetCargoId = document.getElementById('importTargetCargo').value;
+            if (!targetCargoId) { showToast('Seleccione un cargo destino', 'error'); return; }
+
+            const data = state.importTempData;
+            if (!data) return;
+
+            // Helper to parse textarea by lines
+            const getArrayFromTextarea = (id) => {
+                const val = document.getElementById(id)?.value || '';
+                return val.split('\n').map(l => l.trim()).filter(l => l);
+            };
+
+            // Read editable values from import form
+            data.ciudad = document.getElementById('imp-ciudad')?.value || data.ciudad;
+            data.gerencia = document.getElementById('imp-gerencia')?.value || data.gerencia;
+            data.area = document.getElementById('imp-area')?.value || data.area;
+            data.reportaA = document.getElementById('imp-reportaA')?.value || data.reportaA;
+            data.propositoPrincipal = document.getElementById('imp-proposito')?.value || data.propositoPrincipal;
+            
+            data.riesgosCriticos = getArrayFromTextarea('imp-riesgos');
+            data.resultadosClave = getArrayFromTextarea('imp-resultados');
+            data.kpis = getArrayFromTextarea('imp-kpis');
+            data.relacionesInternas = getArrayFromTextarea('imp-relInternas');
+            data.relacionesExternas = getArrayFromTextarea('imp-relExternas');
+            
+            data.formacion = document.getElementById('imp-formacion')?.value || data.formacion;
+            data.experiencia = document.getElementById('imp-experiencia')?.value || data.experiencia;
+            
+            data.otrosConocimientos = getArrayFromTextarea('imp-conocimientos');
+            data.condicionesFisicas = getArrayFromTextarea('imp-condiciones');
+            data.otrosRequisitos = getArrayFromTextarea('imp-requisitos');
+
+            data.realizadoPor = document.getElementById('imp-realizadoPor')?.value || data.realizadoPor;
+            data.aprobadoPor = document.getElementById('imp-aprobadoPor')?.value || data.aprobadoPor;
+            data.fechaAprobacion = document.getElementById('imp-fecha')?.value || data.fechaAprobacion;
+            data.ocupanteActual = document.getElementById('imp-ocupante')?.value || data.ocupanteActual;
+
+            // Create or update perfil
+            let perfil = getPerfilForCargo(targetCargoId);
+            if (!perfil) {
+                perfil = { id: targetCargoId, estadoPerfil: 'Borrador', version: 'V1', notasInternas: '' };
+                state.perfilesCargo.push(perfil);
+            }
+
+            Object.assign(perfil, {
+                ciudad: data.ciudad, gerencia: data.gerencia, area: data.area, unidad: data.unidad || '',
+                reportaA: data.reportaA, areasACargo: data.areasACargo || '', numReportesDirectos: data.numReportesDirectos || '',
+                propositoPrincipal: data.propositoPrincipal, contribuciones: data.contribuciones || [],
+                riesgosCriticos: data.riesgosCriticos || [], resultadosClave: data.resultadosClave || [],
+                kpis: data.kpis || [], relacionesInternas: data.relacionesInternas || [],
+                relacionesExternas: data.relacionesExternas || [], formacion: data.formacion,
+                experiencia: data.experiencia, otrosConocimientos: data.otrosConocimientos || [],
+                condicionesFisicas: data.condicionesFisicas || [], otrosRequisitos: data.otrosRequisitos || [],
+                realizadoPor: data.realizadoPor, aprobadoPor: data.aprobadoPor,
+                fechaAprobacion: data.fechaAprobacion, ocupanteActual: data.ocupanteActual,
+                ultimaModificacion: new Date().toISOString(),
+                estadoPerfil: 'Revisión Pendiente'
+            });
+
+            // Update item in inbox
+            const inboxItem = state.importInbox.find(i => i.id === state.currentInboxReviewId);
+            if (inboxItem) {
+                inboxItem.status = 'Importado';
+                inboxItem.matchedCargoId = targetCargoId;
+            }
+
+            showToast('Perfil actualizado correctamente', 'success');
+            cancelImport();
+            renderInboxTable();
+            renderAll();
         }
 
         function parseWordContent(text) {
