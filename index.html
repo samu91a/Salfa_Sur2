@@ -2252,9 +2252,27 @@
             min-width: 120px;
         }
     </style>
+    <style>
+        #error-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 99999;
+            background: rgba(255,0,0,0.8); color: white; padding: 20px;
+            font-family: monospace; display: none; white-space: pre-wrap;
+        }
+    </style>
+    <script>
+        window.addEventListener('error', function(event) {
+            document.getElementById('error-overlay').style.display = 'block';
+            document.getElementById('error-overlay').innerText += event.error ? event.error.stack : event.message + '\n';
+        });
+        window.addEventListener('unhandledrejection', function(event) {
+            document.getElementById('error-overlay').style.display = 'block';
+            document.getElementById('error-overlay').innerText += 'Promise Rejection: ' + (event.reason ? event.reason.stack || event.reason : event) + '\n';
+        });
+    </script>
 </head>
 
 <body>
+    <div id="error-overlay"></div>
 
 
 
@@ -7511,7 +7529,7 @@
             doc.setLineWidth(0.5);
             doc.line(14, 28, 196, 28);
 
-            let startY = 35;
+            startY = 35;
 
             // 2. IDENTIFICACIÓN DEL CARGO
             doc.autoTable({
