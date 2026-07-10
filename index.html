@@ -7662,159 +7662,226 @@
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-            const primaryColor = [27, 58, 92]; // #1B3A5C Salfa Blue
-            const secondaryColor = [199, 32, 40]; // #C72028 Salfa Red
-            const lightGray = [240, 240, 240];
-
+            const borderColor = [0, 0, 0];
+            const headerGray = [225, 225, 225];
+            const textColor = [0, 0, 0];
+            
             let startY = 15;
 
-            // 1. HEADER LOGO
+            // 1. HEADER (Fecha, DESCRIPCIÓN DE CARGO, Logo)
             try {
                 const logoBase64 = await getBase64ImageFromUrl('SALFASUR_Logo3.png');
-                doc.addImage(logoBase64, 'PNG', 14, 8, 35, 13);
+                doc.addImage(logoBase64, 'PNG', 145, 12, 45, 15);
             } catch (e) { console.warn('Logo not loaded', e); }
 
+            // draw header box
+            doc.setDrawColor(0, 0, 0);
+            doc.setLineWidth(0.3);
+            doc.rect(14, 10, 182, 20); // total header box
+            doc.line(45, 10, 45, 30); // left vertical
+            doc.line(140, 10, 140, 30); // right vertical
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.setTextColor(0, 0, 255);
+            doc.text('Fecha: 2025', 16, 21);
+
             doc.setFont('helvetica', 'bold');
-            doc.setDrawColor(primaryColor[0], primaryColor[1], primaryColor[2]);
-            doc.setLineWidth(0.5);
-            doc.line(14, 28, 196, 28);
+            doc.setFontSize(12);
+            doc.setTextColor(0, 0, 0);
+            doc.text('DESCRIPCIÓN DE CARGO', 92, 21, { align: 'center' });
 
             startY = 35;
+
+            // Helper to check page break
+            const checkPageBreak = (neededHeight) => {
+                if (startY + neededHeight > 280) {
+                    doc.addPage();
+                    startY = 20;
+                }
+            };
+
+            const defaultStyles = {
+                lineWidth: 0.3, lineColor: borderColor,
+                textColor: textColor, fontSize: 9, cellPadding: 2
+            };
 
             // 2. IDENTIFICACIÓN DEL CARGO
             doc.autoTable({
                 startY: startY,
-                head: [['IDENTIFICACIÓN DEL CARGO', '']],
+                head: [[perfil?.nombreCargo || cargo.nombre]],
                 body: [
-                    ['Nombre del Cargo:', cargo.nombre],
-                    ['Nivel en Jerarquía:', cargo.nivelNuevo],
-                    ['Ciudad / Sucursal:', perfil?.ciudad || 'No especificado'],
-                    ['Gerencia:', perfil?.gerencia || 'No especificado'],
-                    ['Área / Departamento:', perfil?.area || 'No especificado'],
-                    ['Unidad:', perfil?.unidad || 'No especificado'],
-                    ['Reporta a:', perfil?.reportaA || 'No especificado'],
-                    ['Áreas a Cargo:', perfil?.areasACargo || 'No aplica'],
-                    ['Reportes Directos:', perfil?.numReportesDirectos || 'No aplica'],
-                    ['Ocupante Actual:', perfil?.ocupanteActual || 'No especificado']
+                    [ { content: 'Ciudad: ' + (perfil?.ciudad || ''), styles: { fontStyle: 'bold' } }, { content: 'Gerencia: ' + (perfil?.gerencia || ''), styles: { fontStyle: 'bold' } } ],
+                    [ { content: 'Área: ' + (perfil?.area || ''), styles: { fontStyle: 'bold' } }, { content: 'Unidad: ' + (perfil?.unidad || ''), styles: { fontStyle: 'bold' } } ],
+                    [ { content: 'Puesto al que reporta: ' + (perfil?.reportaA || ''), styles: { fontStyle: 'bold' }, colSpan: 2 } ],
+                    [ { content: 'Áreas a su cargo: ' + (perfil?.areasACargo || ''), styles: { fontStyle: 'bold' } }, { content: 'Nº de reportes directos: ' + (perfil?.numReportesDirectos || ''), styles: { fontStyle: 'bold' } } ]
                 ],
                 theme: 'grid',
-                headStyles: { fillColor: primaryColor, textColor: [255, 255, 255], fontStyle: 'bold' },
-                columnStyles: {
-                    0: { fontStyle: 'bold', cellWidth: 50, fillColor: [240, 245, 250] },
-                    1: { cellWidth: 128 }
-                },
+                headStyles: { fillColor: headerGray, textColor: textColor, fontStyle: 'bold italic', font: 'helvetica', fontSize: 10, ...defaultStyles },
+                bodyStyles: { font: 'helvetica', ...defaultStyles },
                 margin: { left: 14, right: 14 }
             });
-            startY = doc.lastAutoTable.finalY + 10;
+            startY = doc.lastAutoTable.finalY;
 
-            // 3. PROPÓSITO Y CONTRIBUCIONES
-            const proposito = perfil?.propositoPrincipal || 'Sin definir';
-            let contribucionesTexto = '';
+            // PROPÓSITO
+            doc.autoTable({
+                startY: startY,
+                body: [
+                    [{ content: 'Propósito Principal del Cargo: (Identifique brevemente el nivel más alto de contribución al negocio/ función)', styles: { fontStyle: 'bold italic', fontSize: 8 } }],
+                    [{ content: perfil?.propositoPrincipal || '' }]
+                ],
+                theme: 'grid',
+                bodyStyles: { font: 'helvetica', ...defaultStyles },
+                margin: { left: 14, right: 14 }
+            });
+            startY = doc.lastAutoTable.finalY + 5;
+            checkPageBreak(30);
+
+            // CONTRIBUCIONES
+            const contBody = [];
             if (perfil?.contribuciones && perfil.contribuciones.length > 0) {
-                contribucionesTexto = '\n\nTareas y Funciones Principales:\n' + perfil.contribuciones.map(c => `• ${c.accion} (Esperado: ${c.logro_esperado || c.logroEsperado || 'N/A'})`).join('\n');
+                perfil.contribuciones.forEach(c => {
+                    contBody.push([
+                        { content: c.numero, styles: { fontStyle: 'bold', halign: 'center' } },
+                        c.accion,
+                        c.logro_esperado || c.logroEsperado || ''
+                    ]);
+                });
+            } else {
+                contBody.push(['', '', '']);
             }
-            
+
             doc.autoTable({
                 startY: startY,
-                head: [['PROPÓSITO Y FUNCIONES PRINCIPALES']],
+                head: [
+                    [{ content: 'PRINCIPALES CONTRIBUCIONES', colSpan: 2, styles: { fontStyle: 'bold italic' } }, { content: '(Diseño de las acciones alineadas a los desafíos esperados.)', styles: { fontStyle: 'italic', fontSize: 8, fillColor: [255,255,255] } }],
+                    ['', { content: 'ACCIONES\n(Qué hace)', styles: { halign: 'center' } }, { content: 'LOGRO ESPERADO\n(Para qué lo hace)', styles: { halign: 'center' } }]
+                ],
+                body: contBody,
+                theme: 'grid',
+                headStyles: { fillColor: headerGray, textColor: textColor, fontStyle: 'bold', font: 'helvetica', fontSize: 9, ...defaultStyles },
+                bodyStyles: { font: 'helvetica', ...defaultStyles },
+                columnStyles: {
+                    0: { cellWidth: 10 },
+                    1: { cellWidth: 80 }
+                },
+                margin: { left: 14, right: 14 },
+                didParseCell: function(data) {
+                    if (data.section === 'head' && data.row.index === 1) {
+                        data.cell.styles.fillColor = [255, 255, 255];
+                    }
+                }
+            });
+            startY = doc.lastAutoTable.finalY + 5;
+            checkPageBreak(40);
+
+            // RIESGOS
+            let riesgosText = 'Puntos críticos de gestión a considerar.\n';
+            if (perfil?.riesgosCriticos && perfil.riesgosCriticos.length > 0) {
+                riesgosText += perfil.riesgosCriticos.map(r => `• ${r}`).join('\n');
+            }
+            doc.autoTable({
+                startY: startY,
+                head: [
+                    [{ content: 'RIESGOS CRÍTICOS DE GESTIÓN', styles: { fontStyle: 'bold italic' } }, { content: '(Aspectos que pudieran afectar el logro de la misión del cargo y que se deben gestionar anticipada y eficientemente.)', styles: { fontStyle: 'italic', fontSize: 8, fillColor: [255,255,255] } }]
+                ],
                 body: [
-                    ['Propósito del Cargo:\n' + proposito + contribucionesTexto]
+                    [{ content: riesgosText, colSpan: 2 }]
                 ],
                 theme: 'grid',
-                headStyles: { fillColor: primaryColor, textColor: [255, 255, 255], fontStyle: 'bold' },
-                styles: { cellPadding: 4, fontSize: 10, valign: 'top' },
-                margin: { left: 14, right: 14 }
+                headStyles: { fillColor: headerGray, textColor: textColor, fontStyle: 'bold', font: 'helvetica', fontSize: 9, ...defaultStyles },
+                bodyStyles: { font: 'helvetica', ...defaultStyles },
+                margin: { left: 14, right: 14 },
+                columnStyles: { 0: { cellWidth: 80 } }
             });
-            startY = doc.lastAutoTable.finalY + 10;
+            startY = doc.lastAutoTable.finalY;
 
-            // 4. RESULTADOS CLAVE Y KPIs
-            const resultadosBody = [];
-            if (perfil?.resultadosClave && perfil.resultadosClave.length > 0) {
-                perfil.resultadosClave.forEach(r => resultadosBody.push([r, 'Resultado Clave']));
-            }
-            if (perfil?.kpis && perfil.kpis.length > 0) {
-                perfil.kpis.forEach(k => resultadosBody.push([k, 'KPI']));
-            }
-            if (resultadosBody.length === 0) {
-                resultadosBody.push(['Sin definir', '-']);
-            }
+            // RESULTADOS / KPIs
+            let rText = '';
+            if (perfil?.resultadosClave) rText = perfil.resultadosClave.map(r => `• ${r}`).join('\n');
+            let kText = '';
+            if (perfil?.kpis) kText = perfil.kpis.map(r => `• ${r}`).join('\n');
 
             doc.autoTable({
                 startY: startY,
-                head: [['Puntos Críticos / Indicadores', 'Tipo']],
-                body: resultadosBody,
+                head: [
+                    [{ content: 'Resultados Claves: (Indica los principales resultados que la posición debe entregar con la finalidad de alcanzar su propósito principal)', styles: { fillColor: [255,255,255], fontStyle: 'bold', fontSize: 8 } }, 
+                     { content: 'Indicadores Clave de desempeño KPI:', styles: { fillColor: [255,255,255], fontStyle: 'bold', fontSize: 8 } }]
+                ],
+                body: [
+                    [rText, kText]
+                ],
                 theme: 'grid',
-                headStyles: { fillColor: secondaryColor, textColor: [255, 255, 255], fontStyle: 'bold' },
-                margin: { left: 14, right: 14 }
+                headStyles: { textColor: textColor, font: 'helvetica', ...defaultStyles },
+                bodyStyles: { font: 'helvetica', ...defaultStyles },
+                margin: { left: 14, right: 14 },
+                columnStyles: { 0: { cellWidth: 91 } }
             });
-            startY = doc.lastAutoTable.finalY + 10;
+            startY = doc.lastAutoTable.finalY + 5;
+            checkPageBreak(50);
 
-            // 5. PERFIL DE COMPETENCIAS
-            // Transversales
-            const transComps = [...(state.competenciasTransversales || [])].sort((a,b)=>a.id.localeCompare(b.id));
-            const transBody = transComps.map(c => [c.id, c.nombre, c.descripcion]);
-            
-            doc.autoTable({
-                startY: startY,
-                head: [['ID', 'Competencias Transversales (Organizacionales)', 'Descripción']],
-                body: transBody,
-                theme: 'grid',
-                headStyles: { fillColor: primaryColor, textColor: [255, 255, 255], fontStyle: 'bold' },
-                columnStyles: {
-                    0: { fontStyle: 'bold', cellWidth: 15, halign: 'center' },
-                    1: { fontStyle: 'bold', cellWidth: 50 },
-                    2: { cellWidth: 113 }
-                },
-                margin: { left: 14, right: 14 }
-            });
-            startY = doc.lastAutoTable.finalY + 10;
-
-            // Específicas
-            const assignedIds = state.asignacionCompCargos.filter(a => a.idCargo === cargoId).map(a => a.idComp);
-            let specificComps = state.competencias.filter(comp => assignedIds.includes(comp.id));
-            
-            specificComps.sort((a, b) => {
-                let na = parseFloat(a.id.replace(/[^0-9.]/g, ''));
-                let nb = parseFloat(b.id.replace(/[^0-9.]/g, ''));
-                if (!isNaN(na) && !isNaN(nb)) return na - nb;
-                return a.id.localeCompare(b.id);
-            });
-
-            let specBody = specificComps.length > 0 
-                ? specificComps.map(c => [c.id, c.nombreNuevo || c.nombre, c.justificacion || 'Competencia técnica asignada según el perfil requerido.'])
-                : [['-', 'Sin competencias específicas asignadas', '-']];
+            // RELACIONES CLAVES
+            let intText = '';
+            if (perfil?.relacionesInternas) intText = perfil.relacionesInternas.map(r => `• ${r}`).join('\n');
+            let extText = '';
+            if (perfil?.relacionesExternas) extText = perfil.relacionesExternas.map(r => `• ${r}`).join('\n');
 
             doc.autoTable({
                 startY: startY,
-                head: [['ID', 'Competencias Específicas (Técnicas / Funcionales)', 'Detalle']],
-                body: specBody,
+                head: [
+                    [{ content: 'Relaciones claves internas en Salfa Sur:', styles: { fillColor: [255,255,255], fontStyle: 'bold' } },
+                     { content: 'Relaciones clave Externas Salfa Sur:', styles: { fillColor: [255,255,255], fontStyle: 'bold' } }]
+                ],
+                body: [
+                    [intText, extText]
+                ],
                 theme: 'grid',
-                headStyles: { fillColor: primaryColor, textColor: [255, 255, 255], fontStyle: 'bold' },
-                columnStyles: {
-                    0: { fontStyle: 'bold', cellWidth: 15, halign: 'center' },
-                    1: { fontStyle: 'bold', cellWidth: 50 },
-                    2: { cellWidth: 113 }
-                },
+                headStyles: { textColor: textColor, font: 'helvetica', ...defaultStyles },
+                bodyStyles: { font: 'helvetica', ...defaultStyles },
+                margin: { left: 14, right: 14 },
+                columnStyles: { 0: { cellWidth: 91 } }
+            });
+            startY = doc.lastAutoTable.finalY;
+
+            // FORMACIÓN Y EXPERIENCIA
+            let formacionText = perfil?.formacion || '';
+            let experienciaText = perfil?.experiencia || '';
+            let conText = '';
+            if (perfil?.otrosConocimientos) conText = perfil.otrosConocimientos.map(r => `• ${r}`).join('\n');
+
+            // Find competencias for cargo
+            function cleanCargoStr(str) {
+                return (str || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/\.$/, '');
+            }
+            const directAssigned = state.asignacionCompCargos.filter(a => a.idCargo === cargoId);
+            const oldAssigned = cargo ? state.compCargosAntiguo.filter(a => {
+                const aCat = cleanCargoStr(a.categoriaCargo);
+                const cCat = cleanCargoStr(cargo.categoriaAntigua);
+                return aCat !== '' && aCat === cCat;
+            }) : [];
+            let comps = [];
+            directAssigned.forEach(a => comps.push(a.nombreCompetencia));
+            oldAssigned.forEach(a => {
+                const cObj = state.competenciasActuales.find(x => x.id === a.idCompetencia);
+                if (cObj) comps.push(cObj.nombreNuevo || cObj.nombre);
+            });
+            const compText = 'Competencias Corporativas:\n' + [...new Set(comps)].map(c => `• ${c}`).join('\n');
+
+            doc.autoTable({
+                startY: startY,
+                body: [
+                    [{ content: 'Formación (estudios, Título): ' + formacionText }],
+                    [{ content: 'Experiencia: ' + experienciaText }],
+                    [{ content: 'Otros conocimientos (inglés, mecánica, Excel etc):\n' + conText }],
+                    [{ content: 'Competencias:\n' + compText }]
+                ],
+                theme: 'grid',
+                bodyStyles: { font: 'helvetica', ...defaultStyles },
                 margin: { left: 14, right: 14 }
             });
 
-            // Footer / Firma
-            startY = doc.lastAutoTable.finalY + 30;
-            if (startY > 270) { doc.addPage(); startY = 40; }
-            
-            doc.setDrawColor(0,0,0);
-            doc.setLineWidth(0.5);
-            doc.line(40, startY, 90, startY);
-            doc.line(120, startY, 170, startY);
-            
-            doc.setFontSize(10);
-            doc.setTextColor(100, 100, 100);
-            doc.text('Firma Jefatura Directa', 65, startY + 5, { align: 'center' });
-            doc.text('Firma Colaborador', 145, startY + 5, { align: 'center' });
-
-            const safeName = cargo.nombre.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-            doc.save(`Perfil_Cargo_${safeName}.pdf`);
-            showToast('PDF exportado exitosamente', 'success');
+            doc.save(`Perfil_${cargo.nombre || 'Cargo'}.pdf`);
+            showToast('PDF Exportado', 'success');
         }
 
         // ─── HELPERS ────────────────────────────────────────────────────────────────
