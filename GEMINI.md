@@ -106,3 +106,4 @@ Si otro agente interviene en el código, debe adherirse a estas reglas estrictas
 ## 6. Instrucciones de Comportamiento del Asistente
 
 1. **Saludo Obligatorio**: Cada mensaje de iteración o respuesta que el asistente genere debe estar iniciado obligatoriamente con la frase "**Don Samuel**".
+2. **Git Push**: Al finalizar una implementación o cuando el usuario lo solicite, todos los commits deben ser enviados (pusheados) obligatoriamente al repositorio remoto en la rama de desarrollo usando la URL: `https://github.com/samu91a/Salfa_sur/tree/desarrollo`. (Comando: `git push origin desarrollo`).

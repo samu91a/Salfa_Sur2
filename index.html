@@ -6603,9 +6603,25 @@
         }
 
         function calcularCompletitud(cargoId) {
-            const p = getPerfilForCargo(cargoId);
-            if (!p) return 0;
             let score = 0;
+
+            function cleanCargoStr(str) {
+                return (str || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/\.$/, '');
+            }
+
+            const cargo = state.cargos.find(c => c.idCargo === cargoId);
+            const directAssigned = state.asignacionCompCargos.filter(a => a.idCargo === cargoId);
+            const oldAssigned = cargo ? state.compCargosAntiguo.filter(a => {
+                const aCat = cleanCargoStr(a.categoriaCargo);
+                const cCat = cleanCargoStr(cargo.categoriaAntigua);
+                return aCat !== '' && aCat === cCat;
+            }) : [];
+            
+            if (directAssigned.length > 0 || oldAssigned.length > 0) score += 10;
+
+            const p = getPerfilForCargo(cargoId);
+            if (!p) return score;
+
             if (p.propositoPrincipal && p.propositoPrincipal.trim()) score += 15;
             if (p.contribuciones && p.contribuciones.length > 0) score += 15;
             if (p.riesgosCriticos && p.riesgosCriticos.length > 0) score += 10;
@@ -6616,15 +6632,6 @@
             if (p.formacion && p.formacion.trim()) score += 10;
             if (p.experiencia && p.experiencia.trim()) score += 10;
             
-            const cargo = state.cargos.find(c => c.idCargo === cargoId);
-            const directAssigned = state.asignacionCompCargos.filter(a => a.idCargo === cargoId);
-            const oldAssigned = cargo ? state.compCargosAntiguo.filter(a => {
-                const aCat = (a.categoriaCargo || '').trim().toLowerCase();
-                const cCat = (cargo.categoriaAntigua || '').trim().toLowerCase();
-                return aCat !== '' && aCat === cCat;
-            }) : [];
-            
-            if (directAssigned.length > 0 || oldAssigned.length > 0) score += 10;
             return score;
         }
 
@@ -6814,8 +6821,16 @@
             let html = '';
             // 1. Identificación
             html += buildAccordionSection('1. Identificación del Cargo', `
-                <div class="form-row"><div><label>Nombre del Cargo</label><input type="text" value="${cargo.nombre.replace(/"/g, '&quot;')}" disabled style="background:var(--gray-100);"></div>
-                <div><label>Nivel Jerárquico</label><input type="text" value="${cargo.nivelNuevo}" disabled style="background:var(--gray-100);"></div></div>
+                <div class="form-row"><div><label>Nombre del Cargo</label><input type="text" id="pf-cargoNombre" value="${cargo.nombre.replace(/"/g, '&quot;')}"></div>
+                <div><label>Nivel Jerárquico</label>
+                    <select id="pf-cargoNivel">
+                        <option value="Superior Estratégico" ${cargo.nivelNuevo === 'Superior Estratégico' ? 'selected' : ''}>Superior Estratégico</option>
+                        <option value="Superior Táctico" ${cargo.nivelNuevo === 'Superior Táctico' ? 'selected' : ''}>Superior Táctico</option>
+                        <option value="Intermedio" ${cargo.nivelNuevo === 'Intermedio' ? 'selected' : ''}>Intermedio</option>
+                        <option value="Inicial" ${cargo.nivelNuevo === 'Inicial' ? 'selected' : ''}>Inicial</option>
+                        <option value="Pendiente" ${cargo.nivelNuevo === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                    </select>
+                </div></div>
                 <div class="form-row"><div><label>Ciudad</label><input type="text" id="pf-ciudad" value="${(perfil.ciudad || '').replace(/"/g, '&quot;')}"></div>
                 <div><label>Gerencia</label><input type="text" id="pf-gerencia" value="${(perfil.gerencia || '').replace(/"/g, '&quot;')}"></div></div>
                 <div class="form-row"><div><label>Área</label><input type="text" id="pf-area" value="${(perfil.area || '').replace(/"/g, '&quot;')}"></div>
@@ -6920,6 +6935,12 @@
             const cargoId = state.currentPerfilEditId;
             const perfil = getPerfilForCargo(cargoId);
             if (!perfil) return;
+
+            const cargo = state.cargos.find(c => c.idCargo === cargoId);
+            if (cargo) {
+                cargo.nombre = document.getElementById('pf-cargoNombre')?.value || cargo.nombre;
+                cargo.nivelNuevo = document.getElementById('pf-cargoNivel')?.value || cargo.nivelNuevo;
+            }
 
             perfil.ciudad = document.getElementById('pf-ciudad')?.value || '';
             perfil.gerencia = document.getElementById('pf-gerencia')?.value || '';
@@ -7637,20 +7658,28 @@
 
         // ─── EXPORT PROFILE PDF (REWRITTEN — Complete, No Colors) ────────────────
         async function getBase64ImageFromUrl(imageUrl) {
-            return new Promise((resolve, reject) => {
-                let img = new Image();
-                img.crossOrigin = 'Anonymous';
-                img.onload = () => {
-                    let canvas = document.createElement('canvas');
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    let ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0);
-                    resolve(canvas.toDataURL('image/png'));
-                };
-                img.onerror = error => reject(error);
-                img.src = imageUrl;
-            });
+            try {
+                const response = await fetch(imageUrl);
+                const blob = await response.blob();
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                });
+            } catch(e) {
+                return new Promise((resolve, reject) => {
+                    let img = new Image();
+                    img.onload = () => {
+                        let canvas = document.createElement('canvas');
+                        canvas.width = img.width; canvas.height = img.height;
+                        canvas.getContext('2d').drawImage(img, 0, 0);
+                        try { resolve(canvas.toDataURL('image/png')); } catch(err) { reject(err); }
+                    };
+                    img.onerror = error => reject(error);
+                    img.src = imageUrl;
+                });
+            }
         }
 
         async function exportCargoProfilePDF(cargoId) {
@@ -7709,7 +7738,7 @@
             // 2. IDENTIFICACIÓN DEL CARGO
             doc.autoTable({
                 startY: startY,
-                head: [[perfil?.nombreCargo || cargo.nombre]],
+                head: [[ { content: perfil?.nombreCargo || cargo.nombre, colSpan: 2 } ]],
                 body: [
                     [ { content: 'Ciudad: ' + (perfil?.ciudad || ''), styles: { fontStyle: 'bold' } }, { content: 'Gerencia: ' + (perfil?.gerencia || ''), styles: { fontStyle: 'bold' } } ],
                     [ { content: 'Área: ' + (perfil?.area || ''), styles: { fontStyle: 'bold' } }, { content: 'Unidad: ' + (perfil?.unidad || ''), styles: { fontStyle: 'bold' } } ],
