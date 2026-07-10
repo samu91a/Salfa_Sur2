@@ -2317,7 +2317,7 @@
                     <span class="nav-badge" id="nav-badge-comp">57</span>
                 </div>
 
-                <div class="nav-section-label">Sistema</div>
+                <div class="nav-section-label">Nuevo Sistema</div>
                 <div class="nav-item" data-view="transversales" onclick="switchView('transversales')">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
@@ -2867,12 +2867,6 @@
                         <option value="Intermedio">Intermedio</option>
                         <option value="Inicial">Inicial</option>
                     </select>
-                    <button class="perfiles-action-btn btn-crear" onclick="openEdicionMasivaModal()" style="margin-left:auto;">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;vertical-align:middle;margin-right:4px;">
-                            <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                        </svg>
-                        Edición Masiva
-                    </button>
                 </div>
 
                 <!-- Table -->
@@ -2880,7 +2874,6 @@
                     <table class="perfiles-table">
                         <thead>
                             <tr>
-                                <th style="width:40px; text-align:center;"><input type="checkbox" id="selectAllPerfiles" onchange="toggleAllPerfiles(this)"></th>
                                 <th>Cargo</th>
                                 <th>Nivel</th>
                                 <th>Estado Perfil</th>
@@ -3519,73 +3512,6 @@
     </div>
 
     <!-- â•â•â• MODAL: FALLAS MODELO â•â•â• -->
-    <!-- MODAL: EDICIÓN MASIVA -->
-    <div id="modal-edicion-masiva" class="modal-overlay">
-        <div class="modal" style="max-width: 600px; width: 95%;">
-            <div class="modal-header">
-                <h2>Edición Masiva de Perfiles</h2>
-                <button class="close-modal" onclick="closeEdicionMasivaModal()">✕</button>
-            </div>
-            <div class="modal-body">
-                <p style="font-size:13px; color:var(--gray-600); margin-bottom:16px;">
-                    Seleccione el campo y la acción a realizar sobre los perfiles seleccionados.
-                </p>
-                
-                <div class="form-row">
-                    <div>
-                        <label>Campo a Modificar</label>
-                        <select id="em-campo" onchange="updateEdicionMasivaUI()">
-                            <option value="riesgosCriticos">Riesgos Críticos</option>
-                            <option value="resultadosClave">Resultados Claves</option>
-                            <option value="kpis">KPIs</option>
-                            <option value="relacionesInternas">Relaciones Internas</option>
-                            <option value="relacionesExternas">Relaciones Externas</option>
-                            <option value="otrosConocimientos">Otros Conocimientos</option>
-                            <option value="condicionesFisicas">Condiciones Físicas</option>
-                            <option value="otrosRequisitos">Otros Requisitos</option>
-                            <option value="propositoPrincipal">Propósito Principal</option>
-                            <option value="formacion">Formación</option>
-                            <option value="experiencia">Experiencia</option>
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="form-row">
-                    <div>
-                        <label>Acción</label>
-                        <select id="em-accion" onchange="updateEdicionMasivaUI()">
-                            <option value="replace_all">Sobrescribir todo el campo con nuevo texto</option>
-                            <option value="append">Agregar texto al final</option>
-                            <option value="find_replace">Buscar texto y reemplazarlo</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div id="em-buscar-container" class="form-row" style="display:none;">
-                    <div>
-                        <label>Texto a buscar (Sensible a mayúsculas)</label>
-                        <textarea id="em-buscar-texto" rows="2"></textarea>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div>
-                        <label id="em-nuevo-label">Nuevo Texto (Un valor por línea para listas)</label>
-                        <textarea id="em-nuevo-texto" rows="4"></textarea>
-                    </div>
-                </div>
-
-                <div style="background:#f8fafc; padding:12px; border-radius:6px; font-size:13px; color:var(--gray-700);">
-                    <strong>Perfiles seleccionados: </strong> <span id="em-count">0</span>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeEdicionMasivaModal()">Cancelar</button>
-                <button class="btn btn-primary" onclick="ejecutarEdicionMasiva()">Aplicar Cambios</button>
-            </div>
-        </div>
-    </div>
-
     <div class="modal-overlay" id="modalFallas">
         <div class="modal" style="max-width: 800px; width: 95%;">
             <div class="modal-header">
@@ -6783,7 +6709,6 @@
                 }
 
                 rows += `<tr>
-                    <td style="text-align:center;"><input type="checkbox" class="perfil-checkbox" value="${c.idCargo}"></td>
                     <td><strong>${c.nombre}</strong></td>
                     <td>${getNivelBadgeHtml(c.nivelNuevo)}</td>
                     <td>${getPerfilBadgeHtml(estado)}</td>
@@ -8441,130 +8366,7 @@
             renderAll();
             showToast(`${count} cargos eliminados localmente. Recuerde Sincronizar para guardar en la nube.`, 'info');
         }
-        // --- EDICIÓN MASIVA DE PERFILES ---
-        function toggleAllPerfiles(checkbox) {
-            const checkboxes = document.querySelectorAll('.perfil-checkbox');
-            checkboxes.forEach(cb => cb.checked = checkbox.checked);
-        }
 
-        function openEdicionMasivaModal() {
-            const selected = document.querySelectorAll('.perfil-checkbox:checked');
-            if (selected.length === 0) {
-                showToast('Seleccione al menos un perfil de la lista marcando la casilla izquierda', 'error');
-                return;
-            }
-            document.getElementById('em-count').textContent = selected.length;
-            document.getElementById('em-buscar-texto').value = '';
-            document.getElementById('em-nuevo-texto').value = '';
-            updateEdicionMasivaUI();
-            
-            document.getElementById('modal-edicion-masiva').classList.add('visible');
-        }
-
-        function closeEdicionMasivaModal() {
-            document.getElementById('modal-edicion-masiva').classList.remove('visible');
-        }
-
-        function updateEdicionMasivaUI() {
-            const accion = document.getElementById('em-accion').value;
-            const buscarContainer = document.getElementById('em-buscar-container');
-            const nuevoLabel = document.getElementById('em-nuevo-label');
-            
-            if (accion === 'find_replace') {
-                buscarContainer.style.display = 'block';
-                nuevoLabel.textContent = 'Reemplazar con';
-            } else {
-                buscarContainer.style.display = 'none';
-                nuevoLabel.textContent = accion === 'append' ? 'Texto a agregar (Un valor por línea para listas)' : 'Nuevo Texto (Sobrescribirá lo anterior, un valor por línea para listas)';
-            }
-        }
-
-        function ejecutarEdicionMasiva() {
-            const selected = document.querySelectorAll('.perfil-checkbox:checked');
-            if (selected.length === 0) return;
-            
-            const campo = document.getElementById('em-campo').value;
-            const accion = document.getElementById('em-accion').value;
-            const buscarTexto = document.getElementById('em-buscar-texto').value;
-            const nuevoTexto = document.getElementById('em-nuevo-texto').value;
-            
-            if (accion === 'find_replace' && !buscarTexto) {
-                showToast('Ingrese el texto a buscar', 'error');
-                return;
-            }
-            if ((accion === 'replace_all' || accion === 'append') && !nuevoTexto) {
-                if (!confirm('Ha dejado el texto vacío. Esto podría borrar la información en los perfiles. ¿Continuar?')) return;
-            }
-
-            const isArrayField = ['riesgosCriticos', 'resultadosClave', 'kpis', 'relacionesInternas', 'relacionesExternas', 'otrosConocimientos', 'condicionesFisicas', 'otrosRequisitos'].includes(campo);
-            let updatedCount = 0;
-
-            for (const cb of selected) {
-                const cargoId = cb.value;
-                let perfil = getPerfilForCargo(cargoId);
-                
-                if (!perfil) {
-                    crearPerfilVacio(cargoId);
-                    perfil = getPerfilForCargo(cargoId);
-                }
-                
-                let changed = false;
-                
-                if (isArrayField) {
-                    let arr = perfil[campo] || [];
-                    if (accion === 'replace_all') {
-                        arr = nuevoTexto.split('\n').map(l => l.trim()).filter(l => l);
-                        changed = true;
-                    } else if (accion === 'append') {
-                        const nuevasLineas = nuevoTexto.split('\n').map(l => l.trim()).filter(l => l);
-                        if (nuevasLineas.length > 0) {
-                            arr = arr.concat(nuevasLineas);
-                            changed = true;
-                        }
-                    } else if (accion === 'find_replace') {
-                        const newArr = [];
-                        arr.forEach(line => {
-                            if (line.includes(buscarTexto)) {
-                                const replaced = line.split(buscarTexto).join(nuevoTexto);
-                                if (replaced.trim()) newArr.push(replaced.trim());
-                                changed = true;
-                            } else {
-                                newArr.push(line);
-                            }
-                        });
-                        if (changed) arr = newArr;
-                    }
-                    if (changed) perfil[campo] = arr;
-                } else {
-                    let str = perfil[campo] || '';
-                    if (accion === 'replace_all') {
-                        str = nuevoTexto;
-                        changed = true;
-                    } else if (accion === 'append') {
-                        str += (str ? '\n' : '') + nuevoTexto;
-                        changed = true;
-                    } else if (accion === 'find_replace') {
-                        if (str.includes(buscarTexto)) {
-                            str = str.split(buscarTexto).join(nuevoTexto);
-                            changed = true;
-                        }
-                    }
-                    if (changed) perfil[campo] = str;
-                }
-
-                if (changed) {
-                    perfil.ultimaModificacion = new Date().toISOString();
-                    updatedCount++;
-                }
-            }
-            
-            showToast(`Se actualizaron ${updatedCount} perfiles localmente. Recuerde sincronizar DB.`, 'success');
-            closeEdicionMasivaModal();
-            renderPerfiles();
-            
-            const selectAllCheck = document.getElementById('selectAllPerfiles');
-            if (selectAllCheck) selectAllCheck.checked = false;
-        }
     </script>
 
     <!-- â”€â”€â”€ BULK ACTIONS BAR (HTML) â”€â”€â”€ -->
