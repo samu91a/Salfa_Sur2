@@ -6055,10 +6055,14 @@
             // Nivel Superior Estratégico: competencias específicas
             if (cargo.nivelNuevo === 'Superior Estratégico') {
                 const supEstComps = state.competencias.filter(c => c.nivelNuevo === 'Superior Estratégico' && c.estado !== 'Eliminada');
-                const assignedIds = state.asignacionCompCargos
+                const directAssigned = state.asignacionCompCargos
                     .filter(a => a.idCargo === cargoId)
-                    .map(a => a.idComp)
-                    .filter(idComp => state.competencias.some(c => c.id === idComp));
+                    .map(a => a.idComp);
+                const oldAssigned = state.compCargosAntiguo
+                    .filter(a => a.categoriaCargo === cargo.categoriaAntigua)
+                    .map(a => a.idComp);
+                const assignedIds = [...new Set([...directAssigned, ...oldAssigned])]
+                    .filter(idComp => state.competencias.some(c => c.id === idComp && c.nivelNuevo === 'Superior Estratégico'));
 
                 let specificHtml = '';
                 if (supEstComps.length > 0) {
@@ -6104,10 +6108,14 @@
             );
 
             // Get currently assigned competencies
-            const assignedIds = state.asignacionCompCargos
+            const directAssigned = state.asignacionCompCargos
                 .filter(a => a.idCargo === cargoId)
-                .map(a => a.idComp)
-                .filter(idComp => state.competencias.some(c => c.id === idComp));
+                .map(a => a.idComp);
+            const oldAssigned = state.compCargosAntiguo
+                .filter(a => a.categoriaCargo === cargo.categoriaAntigua)
+                .map(a => a.idComp);
+            const assignedIds = [...new Set([...directAssigned, ...oldAssigned])]
+                .filter(idComp => state.competencias.some(c => c.id === idComp && c.nivelNuevo === cargo.nivelNuevo));
 
             if (levelComps.length === 0) {
                 panel.innerHTML = '<div class="empty-state"><h3>Sin competencias disponibles</h3><p>No hay competencias asignadas al nivel ' + cargo.nivelNuevo + '. Primero asigna competencias a este nivel desde la vista de Competencias Actuales.</p></div>' + transHtml;
@@ -8155,3 +8163,4 @@
 </body>
 
 </html>
+
