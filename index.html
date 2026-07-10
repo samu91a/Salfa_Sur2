@@ -6059,10 +6059,14 @@
                     .filter(a => a.idCargo === cargoId)
                     .map(a => a.idComp);
                 const oldAssigned = state.compCargosAntiguo
-                    .filter(a => a.categoriaCargo === cargo.categoriaAntigua)
-                    .map(a => a.idComp);
+                    .filter(a => {
+                        const aCat = (a.categoriaCargo || '').trim().toLowerCase();
+                        const cCat = (cargo.categoriaAntigua || '').trim().toLowerCase();
+                        return aCat !== '' && aCat === cCat;
+                    })
+                    .map(a => String(a.idComp).trim());
                 const assignedIds = [...new Set([...directAssigned, ...oldAssigned])]
-                    .filter(idComp => state.competencias.some(c => c.id === idComp && c.nivelNuevo === 'Superior Estratégico'));
+                    .filter(idComp => state.competencias.some(c => String(c.id).trim() === idComp && c.nivelNuevo === 'Superior Estratégico'));
 
                 let specificHtml = '';
                 if (supEstComps.length > 0) {
@@ -6112,10 +6116,14 @@
                 .filter(a => a.idCargo === cargoId)
                 .map(a => a.idComp);
             const oldAssigned = state.compCargosAntiguo
-                .filter(a => a.categoriaCargo === cargo.categoriaAntigua)
-                .map(a => a.idComp);
+                .filter(a => {
+                    const aCat = (a.categoriaCargo || '').trim().toLowerCase();
+                    const cCat = (cargo.categoriaAntigua || '').trim().toLowerCase();
+                    return aCat !== '' && aCat === cCat;
+                })
+                .map(a => String(a.idComp).trim());
             const assignedIds = [...new Set([...directAssigned, ...oldAssigned])]
-                .filter(idComp => state.competencias.some(c => c.id === idComp && c.nivelNuevo === cargo.nivelNuevo));
+                .filter(idComp => state.competencias.some(c => String(c.id).trim() === idComp && c.nivelNuevo === cargo.nivelNuevo));
 
             if (levelComps.length === 0) {
                 panel.innerHTML = '<div class="empty-state"><h3>Sin competencias disponibles</h3><p>No hay competencias asignadas al nivel ' + cargo.nivelNuevo + '. Primero asigna competencias a este nivel desde la vista de Competencias Actuales.</p></div>' + transHtml;
@@ -6610,7 +6618,11 @@
             
             const cargo = state.cargos.find(c => c.idCargo === cargoId);
             const directAssigned = state.asignacionCompCargos.filter(a => a.idCargo === cargoId);
-            const oldAssigned = cargo ? state.compCargosAntiguo.filter(a => a.categoriaCargo === cargo.categoriaAntigua) : [];
+            const oldAssigned = cargo ? state.compCargosAntiguo.filter(a => {
+                const aCat = (a.categoriaCargo || '').trim().toLowerCase();
+                const cCat = (cargo.categoriaAntigua || '').trim().toLowerCase();
+                return aCat !== '' && aCat === cCat;
+            }) : [];
             
             if (directAssigned.length > 0 || oldAssigned.length > 0) score += 10;
             return score;
@@ -7081,8 +7093,20 @@
         }
 
         function parseWordHtml(htmlString) {
+            // Pre-process HTML string to insert newlines and tabs after structural elements
+            // so that textContent doesn't smash everything together.
+            let processedHtml = htmlString
+                .replace(/<\/p>/gi, '</p>\n')
+                .replace(/<br\s*\/?>/gi, '<br>\n')
+                .replace(/<\/tr>/gi, '</tr>\n')
+                .replace(/<\/td>/gi, '</td>\t')
+                .replace(/<\/th>/gi, '</th>\t')
+                .replace(/<\/h[1-6]>/gi, match => match + '\n')
+                .replace(/<\/div>/gi, '</div>\n')
+                .replace(/<\/li>/gi, '</li>\n');
+
             const parser = new DOMParser();
-            const doc = parser.parseFromString(htmlString, 'text/html');
+            const doc = parser.parseFromString(processedHtml, 'text/html');
             const textContent = doc.body.textContent || '';
             const allTextLines = textContent.split('\n').map(l => l.trim()).filter(l => l);
 
